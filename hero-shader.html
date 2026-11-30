@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Shader — Bam</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#f0eef8}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#cv-wave{z-index:0}
+#cv-fluid{z-index:1}
+.hint{
+  position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%);
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(60,50,100,.28);z-index:10;
+  pointer-events:none;
+  animation:ph 4s ease-in-out infinite;
+}
+@keyframes ph{0%,100%{opacity:.28}50%{opacity:.55}}
+</style>
+</head>
+<body>
+<!-- layer 0: ocean wave grain (always visible) -->
+<canvas id="cv-wave"></canvas>
+<!-- layer 1: fluid dye (fades back to zero) -->
+<canvas id="cv-fluid"></canvas>
+<div class="hint">move mouse slowly to paint · fast for intensity</div>
+
+<script>
+/* ─────────────────────────────────────────
+   SHARED RESIZE + MOUSE
+───────────────────────────────────────── */
+const W = () => window.innerWidth;
+const H = () => window.innerHeight;
+const DPR = Math.min(devicePixelRatio, 2);
+
+let mx=.5, my=.5, pmx=.5, pmy=.5;
+let smx=.5, smy=.5; // smoothed
+let velX=0, velY=0;
+
+window.addEventListener('mousemove', e => {
+  pmx=mx; pmy=my;
+  mx=e.clientX/W(); my=1-e.clientY/H();
+});
+window.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  pmx=mx; pmy=my;
+  mx=e.touches[0].clientX/W();
+  my=1-e.touches[0].clientY/H();
+},{passive:false});
+
+/* ─────────────────────────────────────────
+   LAYER 0 — OCEAN WAVE GRAIN
+   WebGL2, runs continuously, never changes
+   based on mouse. This is the "resting state"
+   the fluid fades back toward.
+───────────────────────────────────────── */
+(function waveLayer(){
+  const cv = document.getElementById('cv-wave');
+  const gl = cv.getContext('webgl2');
+  if(!gl) return;
+
+  function resize(){
+    cv.width  = Math.round(W()*DPR);
+    cv.height = Math.round(H()*DPR);
+    gl.viewport(0,0,cv.width,cv.height);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  const VS=`#version 300 es
+in vec2 a; void main(){gl_Position=vec4(a,0,1);}`;
+
+  const FS=`#version 300 es
+precision highp float;
+out vec4 O;
+uniform vec2  R;
+uniform float T;
+
+/* ── noise ── */
+float hash(vec2 p){
+  p=fract(p*vec2(127.1,311.7));
+  p+=dot(p,p+19.19);
+  return fract(p.x*p.y);
+}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(
+    mix(hash(i),hash(i+vec2(1,0)),f.x),
+    mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+float fbm(vec2 p,int o){
+  float v=0.,a=.5,tot=0.;
+  for(int i=0;i<7;i++){
+    if(i>=o)break;
+    v+=a*noise(p);tot+=a;p*=2.05;a*=.5;
+  }
+  return v/tot;
+}
+
+/* ── soft voronoi for grain structure ── */
+float voronoi(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float md=9.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec2 g=vec2(x,y);
+    vec2 o=hash(i+g+37.)*vec2(1.,1.);
+    o=.5+.45*sin(T*.22+6.28*o);
+    float d=length(g+o-f);
+    md=min(md,d);
+  }
+  return md;
+}
+
+/* ── wave height ── */
+float wave(vec2 p,float t){
+  float w=0.;
+  w+=sin(p.x*4.8+t*.7)*.022;
+  w+=sin(p.x*8.3-t*.55)*.012;
+  w+=sin(p.x*2.9+t*.38)*.028;
+  w+=fbm(vec2(p.x*2.2+t*.18,t*.12),3)*.020;
+  return w;
+}
+
+void main(){
+  vec2 uv=gl_FragCoord.xy/R;
+  float asp=R.x/R.y;
+  vec2 q=vec2(uv.x*asp,uv.y);
+
+  /* ── PALETTE — very pale blue-purple base ── */
+  /* top: nearly white with lavender cast */
+  /* bottom: soft periwinkle */
+  vec3 top   =vec3(.965,.960,.990);
+  vec3 btm   =vec3(.820,.828,.968);
+  vec3 base  =mix(top,btm,1.-uv.y);
+
+  /* ── large dreamy blob accents ── */
+  /* lavender cloud, centre-left */
+  float b1=exp(-dot(q-vec2(.3,.6),q-vec2(.3,.6))*1.8);
+  base+=vec3(.78,.74,.97)*b1*.14;
+  /* dusty blue, top-right */
+  float b2=exp(-dot(q-vec2(asp*.8,.78),q-vec2(asp*.8,.78))*2.2);
+  base+=vec3(.68,.78,.98)*b2*.12;
+  /* soft pink-mauve, bottom-right */
+  float b3=exp(-dot(q-vec2(asp*.75,.25),q-vec2(asp*.75,.25))*2.8);
+  base+=vec3(.90,.72,.92)*b3*.10;
+
+  /* ── wave surface ── */
+  float wh=wave(q,T);
+  float horizon=.55+wh;
+  float surf=uv.y-horizon;
+
+  /* crest */
+  float crest=smoothstep(.007,.0,abs(surf));
+  /* subsurface shimmer */
+  float shimmer=smoothstep(0.,-.06,surf)*smoothstep(-.12,0.,surf);
+  /* refraction wobble beneath surface */
+  float refract_=smoothstep(-.02,-.25,surf);
+  float caustic=fbm(q*vec2(3.,2.)+T*.15,4);
+  caustic=pow(abs(sin(caustic*5.2)),.8);
+
+  /* ocean water colour — pale teal-blue */
+  vec3 water =mix(vec3(.74,.88,.98),vec3(.52,.72,.92),refract_*.6);
+  base=mix(base,water,refract_*.35);
+  base+=vec3(.82,.92,.99)*shimmer*.22;
+  base=mix(base,vec3(.96,.99,1.),crest*.75);
+  /* caustic light */
+  float causticAmt=smoothstep(.0,.12,surf)*smoothstep(.12,.0,surf+.03);
+  /* actually show it just below surface */
+  causticAmt=refract_*(1.-refract_)*4.;
+  base+=vec3(.70,.86,.98)*caustic*causticAmt*.18;
+
+  /* ── GRAIN — two layers ── */
+  /* fine animated film grain */
+  float g1=hash(uv*R+vec2(T*200.,T*137.));
+  /* coarser wave-following grain */
+  float g2=voronoi(q*6.+vec2(T*.15,0.));
+  g2=smoothstep(.4,.8,g2);
+  float grainStr=.016;
+  base+=mix(-grainStr,grainStr*1.5,g1);
+  base+=vec3(.68,.72,.96)*g2*.04*(1.-uv.y*.6);
+
+  O=vec4(clamp(base,0.,1.),1.);
+}`;
+
+  const mk=(t,s)=>{
+    const sh=gl.createShader(t);
+    gl.shaderSource(sh,s);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  const p=gl.createProgram();
+  gl.attachShader(p,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS));
+  gl.linkProgram(p);gl.useProgram(p);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(p,'a');
+  gl.enableVertexAttribArray(al);
+  gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const uR=gl.getUniformLocation(p,'R');
+  const uT=gl.getUniformLocation(p,'T');
+
+  let t=0;
+  (function frame(){
+    t+=.007;
+    gl.uniform2f(uR,cv.width,cv.height);
+    gl.uniform1f(uT,t);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    requestAnimationFrame(frame);
+  })();
+})();
+
+/* ─────────────────────────────────────────
+   LAYER 1 — FLUID DYE (pastel blue-purple)
+   Navier-Stokes + dye advection.
+   Mouse paints. Dye decays back to zero
+   so the wave layer shows through again.
+───────────────────────────────────────── */
+(function fluidLayer(){
+  const cv=document.getElementById('cv-fluid');
+  const gl=cv.getContext('webgl2');
+  if(!gl) return;
+  gl.getExtension('EXT_color_buffer_float');
+
+  /* alpha-blended so wave shows through */
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+  function resize(){
+    cv.width =Math.round(W()*DPR);
+    cv.height=Math.round(H()*DPR);
+    gl.viewport(0,0,cv.width,cv.height);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  const SZ=180; // sim resolution — fast
+
+  function mkTex(w,h,iF,f,type){
+    const t=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,iF,w,h,0,f,type,null);
+    return t;
+  }
+  function mkFBO(t){
+    const f=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+    return f;
+  }
+  function dbl(w,h,iF,f,ty){
+    const a=mkTex(w,h,iF,f,ty),b=mkTex(w,h,iF,f,ty);
+    return{r:a,w:b,fr:mkFBO(a),fw:mkFBO(b),
+      swap(){[this.r,this.w]=[this.w,this.r];[this.fr,this.fw]=[this.fw,this.fr];}};
+  }
+
+  const vel=dbl(SZ,SZ,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+  const dye=dbl(SZ,SZ,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+  const prs=dbl(SZ,SZ,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+  const div=dbl(SZ,SZ,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+
+  const VS=`#version 300 es
+in vec2 a; out vec2 uv;
+void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`;
+
+  const advP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D V,Q; uniform vec2 px; uniform float dt;
+void main(){o=texture(Q,uv-texture(V,uv).xy*dt*px);}`;
+
+  const divP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D V; uniform vec2 px;
+void main(){
+  float l=texture(V,uv-vec2(px.x,0)).x,r=texture(V,uv+vec2(px.x,0)).x;
+  float b=texture(V,uv-vec2(0,px.y)).y,t=texture(V,uv+vec2(0,px.y)).y;
+  o=vec4((r-l+t-b)*.5,0,0,1);}`;
+
+  const prsP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D P,D; uniform vec2 px;
+void main(){
+  float l=texture(P,uv-vec2(px.x,0)).x,r=texture(P,uv+vec2(px.x,0)).x;
+  float b=texture(P,uv-vec2(0,px.y)).x,t=texture(P,uv+vec2(0,px.y)).x;
+  o=vec4((l+r+b+t-texture(D,uv).x)*.25,0,0,1);}`;
+
+  const grdP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D V,P; uniform vec2 px;
+void main(){
+  float l=texture(P,uv-vec2(px.x,0)).x,r=texture(P,uv+vec2(px.x,0)).x;
+  float b=texture(P,uv-vec2(0,px.y)).x,t=texture(P,uv+vec2(0,px.y)).x;
+  o=vec4(texture(V,uv).xy-vec2(r-l,t-b)*.5,0,1);}`;
+
+  const vsplP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D B; uniform vec2 pt,vv; uniform float r;
+void main(){
+  float s=exp(-dot(uv-pt,uv-pt)/r);
+  o=texture(B,uv)+vec4(vv*s,0,0);}`;
+
+  const dsplP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D B; uniform vec2 pt; uniform vec3 col;
+uniform float r,str;
+void main(){
+  float s=exp(-dot(uv-pt,uv-pt)/r)*str;
+  o=clamp(texture(B,uv)+vec4(col*s,s),vec4(0),vec4(1.8));}`;
+
+  /* fade toward zero — colour dissolves back to nothing */
+  const fadP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D T; uniform float rate;
+void main(){
+  vec4 c=texture(T,uv);
+  /* fade both rgb and alpha toward 0 */
+  o=c*rate;}`;
+
+  /* display: render dye as transparent overlay, chromatic split on velocity */
+  const dispP=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D D,V;
+uniform float T;
+uniform vec2 R;
+
+float hash(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+19.19);return fract(p.x*p.y);}
+
+void main(){
+  vec2 vel=texture(V,uv).xy;
+  float vMag=length(vel);
+
+  /* chromatic aberration split — matches direction of motion */
+  vec2 ca=vel*.018;
+  float dR=texture(D,uv+ca*1.2).r;
+  float dG=texture(D,uv+ca*.4).g;
+  float dB=texture(D,uv-ca*.6).b;
+  float dA=texture(D,uv).a;
+
+  vec3 dCol=vec3(dR,dG,dB);
+
+  /* iridescent shimmer on fast motion */
+  float ang=atan(vel.y,vel.x);
+  vec3 irid=vec3(
+    .5+.5*sin(ang),
+    .5+.5*sin(ang+2.094),
+    .5+.5*sin(ang+4.189));
+  /* tint irid toward blue-purple */
+  irid=mix(irid,vec3(.55,.60,.95),.5);
+
+  dCol=mix(dCol,irid,vMag*3.5*.25);
+
+  /* grain on the dye layer — matches wave layer grain feel */
+  float gr=hash(uv*R+T*197.);
+  float gStr=.012+dA*.022;
+  dCol+=mix(-gStr,gStr*1.4,gr);
+
+  /* output transparent — alpha drives visibility */
+  /* when dA→0 this layer is invisible and wave shows through */
+  float alpha=clamp(dA*1.6,0.,1.);
+  o=vec4(clamp(dCol,0.,1.),alpha);}`;
+
+  function compile(fs){
+    const p=gl.createProgram();
+    [gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].forEach((t,i)=>{
+      const s=gl.createShader(t);
+      gl.shaderSource(s,[VS,[advP,divP,prsP,grdP,vsplP,dsplP,fadP,dispP][i/1|0]][i>0?1:0]);
+      // ↑ wrong, let me do it properly
+      gl.deleteShader(s);
+    });
+    gl.deleteProgram(p);
+    // proper version below
+  }
+
+  function mkProg(fs){
+    const p=gl.createProgram();
+    const mk=(t,s)=>{
+      const sh=gl.createShader(t);
+      gl.shaderSource(sh,s);gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(sh));
+      return sh;
+    };
+    gl.attachShader(p,mk(gl.VERTEX_SHADER,VS));
+    gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));
+    gl.linkProgram(p);
+    return p;
+  }
+
+  const pAdv=mkProg(advP), pDiv=mkProg(divP), pPrs=mkProg(prsP);
+  const pGrd=mkProg(grdP), pVsp=mkProg(vsplP), pDsp=mkProg(dsplP);
+  const pFad=mkProg(fadP), pDis=mkProg(dispP);
+
+  const qb=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,qb);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+
+  function useQ(p){
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER,qb);
+    const l=gl.getAttribLocation(p,'a');
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  }
+  function Q(p){ useQ(p); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  function U(p,n){ return gl.getUniformLocation(p,n); }
+  function T(unit,t){ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,t); }
+
+  function pass(p,fbo){ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.viewport(0,0,SZ,SZ); }
+
+  const PX=[1/SZ,1/SZ];
+
+  /* pastel blue-purple palette — muted, never saturated */
+  const COLS=[
+    [.72,.78,.98],  // periwinkle
+    [.78,.70,.95],  // soft violet
+    [.65,.80,.98],  // sky blue
+    [.80,.72,.96],  // lavender
+    [.60,.75,.95],  // cornflower
+    [.85,.75,.98],  // lilac
+    [.68,.84,.96],  // pale teal-blue
+    [.75,.68,.92],  // dusty purple
+  ];
+  let ci=0, splatFrame=0;
+
+  function vsplat(x,y,vx,vy){
+    pass(pVsp,vel.fw);
+    T(0,vel.r); gl.uniform1i(U(pVsp,'B'),0);
+    gl.uniform2f(U(pVsp,'pt'),x,y);
+    gl.uniform2f(U(pVsp,'vv'),vx,vy);
+    gl.uniform1f(U(pVsp,'r'),.0008);
+    Q(pVsp); vel.swap();
+  }
+
+  function dsplat(x,y,col,str,r){
+    pass(pDsp,dye.fw);
+    T(0,dye.r); gl.uniform1i(U(pDsp,'B'),0);
+    gl.uniform2f(U(pDsp,'pt'),x,y);
+    gl.uniform3fv(U(pDsp,'col'),col);
+    gl.uniform1f(U(pDsp,'r'),r||.0005);
+    gl.uniform1f(U(pDsp,'str'),str||1.);
+    Q(pDsp); dye.swap();
+  }
+
+  let t=0;
+
+  function frame(){
+    t+=.008;
+
+    /* smooth mouse */
+    smx+=(mx-smx)*.09; smy+=(my-smy)*.09;
+    velX=smx-pmx; velY=smy-pmy;
+
+    const spd=Math.hypot(velX,velY);
+
+    /* inject on movement */
+    if(spd>.0006){
+      const str=Math.min(spd/.004,1.);
+      vsplat(smx,smy,velX*320,velY*320);
+
+      splatFrame++;
+      if(splatFrame%16===0){ ci=(ci+1)%COLS.length; }
+
+      /* primary colour — muted, low strength so it stays pastel */
+      dsplat(smx,smy, COLS[ci], str*.9, .0005);
+
+      /* secondary offset blob — adjacent colour, slightly larger */
+      const ci2=(ci+2)%COLS.length;
+      dsplat(smx+velX*.6, smy+velY*.6, COLS[ci2], str*.55, .0007);
+    }
+    pmx=smx; pmy=smy;
+
+    /* fluid solve */
+    /* advect velocity */
+    pass(pAdv,vel.fw);
+    T(0,vel.r);gl.uniform1i(U(pAdv,'V'),0);
+    T(1,vel.r);gl.uniform1i(U(pAdv,'Q'),1);
+    gl.uniform2fv(U(pAdv,'px'),PX);gl.uniform1f(U(pAdv,'dt'),.016);
+    Q(pAdv);vel.swap();
+
+    /* divergence */
+    pass(pDiv,div.fw);
+    T(0,vel.r);gl.uniform1i(U(pDiv,'V'),0);
+    gl.uniform2fv(U(pDiv,'px'),PX);
+    Q(pDiv);div.swap();
+
+    /* pressure */
+    for(let i=0;i<10;i++){
+      pass(pPrs,prs.fw);
+      T(0,prs.r);gl.uniform1i(U(pPrs,'P'),0);
+      T(1,div.r);gl.uniform1i(U(pPrs,'D'),1);
+      gl.uniform2fv(U(pPrs,'px'),PX);
+      Q(pPrs);prs.swap();
+    }
+
+    /* subtract gradient */
+    pass(pGrd,vel.fw);
+    T(0,vel.r);gl.uniform1i(U(pGrd,'V'),0);
+    T(1,prs.r);gl.uniform1i(U(pGrd,'P'),1);
+    gl.uniform2fv(U(pGrd,'px'),PX);
+    Q(pGrd);vel.swap();
+
+    /* advect dye */
+    pass(pAdv,dye.fw);
+    T(0,vel.r);gl.uniform1i(U(pAdv,'V'),0);
+    T(1,dye.r);gl.uniform1i(U(pAdv,'Q'),1);
+    gl.uniform2fv(U(pAdv,'px'),PX);gl.uniform1f(U(pAdv,'dt'),.016);
+    Q(pAdv);dye.swap();
+
+    /* FADE — both vel and dye slowly decay to zero
+       vel: .955  → velocity dissipates in ~2s
+       dye: .975  → colour fades in ~4-5s
+       This is what makes it "return to beginning" */
+    pass(pFad,vel.fw);
+    T(0,vel.r);gl.uniform1i(U(pFad,'T'),0);
+    gl.uniform1f(U(pFad,'rate'),.955);
+    Q(pFad);vel.swap();
+
+    pass(pFad,dye.fw);
+    T(0,dye.r);gl.uniform1i(U(pFad,'T'),0);
+    gl.uniform1f(U(pFad,'rate'),.975);
+    Q(pFad);dye.swap();
+
+    /* render to screen (transparent, over wave layer) */
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,cv.width,cv.height);
+    useQ(pDis);
+    T(0,dye.r);gl.uniform1i(U(pDis,'D'),0);
+    T(1,vel.r);gl.uniform1i(U(pDis,'V'),1);
+    gl.uniform1f(U(pDis,'T'),t);
+    gl.uniform2f(U(pDis,'R'),cv.width,cv.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

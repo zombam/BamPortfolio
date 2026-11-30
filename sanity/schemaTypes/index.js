@@ -11,6 +11,7 @@ import project from './project'
 import projectGroup from './projectGroup'
 import wipItem from './wipItem'
 import siteSettings from './siteSettings'
+import fieldOfWork from './fieldOfWork'
 
 export const schemaTypes = [
   media,
@@ -25,4 +26,5 @@ export const schemaTypes = [
   projectGroup,
   wipItem,
   siteSettings,
+  fieldOfWork,
 ]
