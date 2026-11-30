@@ -35,7 +35,6 @@ export default defineType({
       group: 'content',
     }),
     defineField({name: 'latin', title: 'Subtitle / latin name', type: 'string', group: 'content'}),
-    defineField({name: 'cat', title: 'Category line', type: 'string', group: 'content'}),
     defineField({name: 'year', title: 'Year', type: 'string', group: 'content'}),
     defineField({name: 'hero', title: 'Hero media', type: 'media', group: 'content'}),
     defineField({name: 'desc', title: 'Description', type: 'text', group: 'content'}),
@@ -50,11 +49,11 @@ export default defineType({
       group: 'content',
     }),
     defineField({
-      name: 'tags',
-      title: 'Tags (card chips)',
+      name: 'fieldOfWork',
+      title: 'Field of work',
       type: 'array',
-      of: [{type: 'string'}],
-      options: {layout: 'tags'},
+      of: [{type: 'reference', to: [{type: 'fieldOfWork'}]}],
+      description: 'Which practice area(s) this project belongs to — pick one or more. Also shows as the small chip row on the project card (replacing the old free-text Tags field). To add, rename, or remove a category itself, go to "Field of Work" in the sidebar — nothing to edit here in code.',
       group: 'content',
     }),
     defineField({
@@ -108,7 +107,7 @@ export default defineType({
     }),
   ],
   preview: {
-    select: {title: 'title', subtitle: 'cat', media: 'hero.image', portfolio: 'portfolio'},
+    select: {title: 'title', subtitle: 'year', media: 'hero.image', portfolio: 'portfolio'},
     prepare({title, subtitle, media, portfolio}) {
       return {title, subtitle: `${portfolio ?? ''} — ${subtitle ?? ''}`, media}
     },

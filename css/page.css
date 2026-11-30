@@ -1,0 +1,284 @@
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  PAGE.CSS — layout shared by every REDESIGN 2026 page that     ║
+   ║  uses js/page-chrome.js (systems, graphics, about, project).   ║
+   ║                                                                ║
+   ║  Colours, type scale, spacing, nav, depth meter and the        ║
+   ║  project card all live in css/shared.css. THIS file holds the  ║
+   ║  page-level chrome that used to be copy-pasted into each       ║
+   ║  page's own <style>: base reset, custom cursor, hero + hero    ║
+   ║  frame, section wrapper, filter bar + project grid, About +    ║
+   ║  Capabilities, Contact, footer, scroll reveal.                 ║
+   ║                                                                ║
+   ║  A page's own <style> now only holds layout that genuinely     ║
+   ║  belongs to that page alone. index.html (the original) still   ║
+   ║  carries its own copy of these rules and does NOT load this    ║
+   ║  file — link it only from pages that also load page-chrome.js. ║
+   ╚═══════════════════════════════════════════════════════════════╝ */
+
+/* ── 1. BASE ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-rd-mono); font-weight: 300;
+  font-size: var(--rd-fs-body); line-height: 1.667;
+  color: var(--rd-black); background: #fff;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img, video { display: block; max-width: 100%; }
+ul { list-style: none; }
+#aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.page   { position: relative; z-index: 10; }
+
+.skip-link {
+  position: fixed; top: -100px; left: 1rem; z-index: 9999;
+  background: var(--rd-blue); color: #fff; padding: .6rem 1rem; border-radius: 1px;
+  font-family: var(--font-rd-mono); font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; transition: top .2s;
+}
+.skip-link:focus { top: 1rem; }
+:focus-visible { outline: 2px solid var(--rd-blue); outline-offset: 3px; }
+
+/* ── 2. CUSTOM CURSOR (mouse devices only) — same as index.html.
+   Ring border reads --rd-blue-rgb (css/shared.css), so it follows this
+   page's own accent colour (emerald here) instead of a fixed blue. */
+.cur-dot, .cur-ring, .cur-label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body, a, button { cursor: none; }
+  .cur-dot, .cur-ring, .cur-label { display: block; }
+}
+.cur-dot, .cur-ring, .cur-label { position: fixed; left: 0; top: 0; pointer-events: none; will-change: translate; }
+.cur-dot {
+  z-index: 9999; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px;
+  background: var(--rd-blue);
+  -webkit-mask: url('../media/icons/sparkle.svg') center / contain no-repeat;
+          mask: url('../media/icons/sparkle.svg') center / contain no-repeat;
+  transform: none; border-radius: 0; mix-blend-mode: normal;
+  transition: scale .25s ease, background-color .3s ease;
+}
+.cur-dot.spin { scale: 1.35; animation: curSpin 1.4s linear infinite; }
+@keyframes curSpin { to { rotate: 360deg; } }
+.cur-ring {
+  z-index: 9998; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  border: 0.5px solid rgba(var(--rd-blue-rgb), 0.45); transform: none;
+  transition: scale .25s ease, border-color .25s ease;
+}
+.cur-ring.big { scale: 1.47; border-color: rgba(var(--rd-blue-rgb), 0.6); }
+.cur-label {
+  z-index: 9997;
+  font-family: var(--font-rd-mono); font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue);
+  transform: translate(16px,-50%); opacity: 0; transition: opacity .18s; white-space: nowrap;
+}
+.cur-label.show { opacity: 1; }
+:root.is-night .cur-dot { background: #fff; }
+:root.is-night .cur-ring { border-color: rgba(255,255,255,0.5); }
+:root.is-night .cur-label { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .cur-dot.spin { animation: none; } }
+
+/* ── 3. HERO ─────────────────────────────────────────────────── */
+#hero {
+  position: relative;
+  min-height: 100vh; min-height: max(640px, 100svh);
+  display: flex; align-items: center;
+  padding-top: var(--rd-nav-h);
+}
+.hero-copy {
+  position: relative; z-index: 2;
+  width: min(100%, max(56.1vw, 520px)); max-width: 1100px;
+  padding: clamp(40px, 5.6vw, 120px) var(--rd-inset);
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--rd-gap-md);
+}
+.hero-roles {
+  display: flex; flex-direction: column; gap: 8px;
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-ink-soft);
+}
+.hero-h1 {
+  display: flex; flex-direction: column; gap: .115em;
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h1); line-height: .88; letter-spacing: -.025em;
+  color: var(--rd-black);
+}
+.hero-tagline { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; max-width: 46ch; }
+
+/* Hero frame — same fixed corner ticks + SCROLL cue as index.html, fading
+   as the nav/depth meter fade in. */
+.corner-ticks {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  opacity: calc(1 - var(--chrome-o, 0));
+}
+.ct { position: absolute; width: 9px; height: 9px; border: 0 solid rgba(14,30,28,0.18); }
+.ct.tl { top: calc(var(--rd-nav-h) + 8px); left: 28px; border-width: 1px 0 0 1px; }   /* pushed below the always-visible .brand-mark so they never overlap */
+.ct.tr { top: 28px;    right: 28px; border-width: 1px 1px 0 0; }
+.ct.bl { bottom: 28px; left: 28px;  border-width: 0 0 1px 1px; }
+.ct.br { bottom: 28px; right: 28px; border-width: 0 1px 1px 0; }
+
+.scroll-cue {
+  position: fixed; z-index: 5; pointer-events: none;
+  right: var(--dm-cx); transform: translateX(50%); bottom: 4.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: calc(1 - var(--chrome-o, 0));
+}
+.scroll-track { position: relative; overflow: hidden; width: .5px; height: 52px; background: rgba(14,30,28,0.12); }
+.scroll-fill { position: absolute; top: 0; left: 0; width: 100%; background: var(--rd-blue); animation: scrollFlow 2.2s ease-in-out 1.4s infinite; }
+.scroll-lbl {
+  writing-mode: vertical-rl;
+  font-family: var(--font-rd-mono); font-weight: 400;
+  font-size: var(--fs-xs); letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(14,30,28,0.65);
+}
+@keyframes scrollFlow { 0% { height: 0%; top: 0; } 50% { height: 100%; top: 0; } 51% { height: 100%; top: 0; } 100% { height: 0%; top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .scroll-fill { animation: none; height: 100%; } }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * { opacity: 0; animation: riseIn .9s ease forwards; }
+  .hero-copy > :nth-child(1) { animation-delay: .25s; }
+  .hero-copy > :nth-child(2) { animation-delay: .4s; }
+  .hero-copy > :nth-child(3) { animation-delay: .6s; }
+}
+
+
+/* ── 4. SECTION WRAPPER ──────────────────────────────────────── */
+section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-direction: column; gap: var(--rd-gap-md); }
+
+/* ── 5. PROJECTS + FILTER — one flat grid, sorted newest→oldest, filterable by field of work
+   (data side: ProjectCard.renderProjects in js/project-card.js) ── */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--rd-gap-sm); }
+.filter-chip {
+  font-family: var(--font-rd-mono); font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-ink-soft);
+  border: 1px solid rgba(14,30,28,0.18); border-radius: 1px; padding: 6px 12px; background: none;
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.filter-chip:hover { border-color: var(--rd-blue); color: var(--rd-blue); }
+.filter-chip.is-active { background: var(--rd-blue); border-color: var(--rd-blue); color: #fff; }
+.proj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+
+/* ── 6. ABOUT ────────────────────────────────────────────────── */
+.about-inner { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rd-gap-md); width: 100%; }
+.about-row { display: flex; align-items: flex-start; gap: var(--rd-gap-md); width: 100%; }
+.about-row > * { flex: 1 1 0; min-width: 0; }
+.about-body p { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; }
+.about-body p + p { margin-top: 1.11em; }
+.about-body .accent { color: var(--rd-blue); }
+
+/* ── 7. CAPABILITIES — same look as index.html's Tools boxes. Markup comes
+   from the "capabilities" partial in js/page-chrome.js; the .cap-cell
+   mouse-light listener lives there too. ── */
+.cap-title .ln:first-child { color: rgba(14,30,28,0.9); }
+.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-gap-grid); background: rgba(255,255,255,0.06); }
+.cap-cell {
+  position: relative; overflow: hidden; --mx: 50%; --my: 50%;
+  display: flex; flex-direction: column; gap: clamp(8px, .85vw, 16px);   /* Figma: 12px */
+  padding: clamp(20px, 2.25vw, 44px);
+  background: #fbfcff; border-radius: 10px;   /* Figma: white @90% on the pale blue — kept opaque so cards don't turn grey when the page fades to black */
+}
+.cap-cell > * { position: relative; z-index: 1; }
+/* hover: the box lifts, a soft light (this page's own accent colour) follows
+   the cursor inside it, the number recolours and the tags fill in one by one */
+.cap-cell::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle 260px at var(--mx) var(--my), rgba(var(--rd-blue-rgb), 0.13), transparent 70%);
+  opacity: 0; transition: opacity .35s ease;
+}
+.cap-cell { transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease; }
+.cap-cell:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -22px rgba(var(--rd-blue-rgb), 0.45); }
+.cap-cell:hover::before { opacity: 1; }
+.cap-n { transition: color .3s ease; }
+.cap-cell:hover .cap-n { color: var(--rd-blue); }
+.cap-tool { transition: background-color .3s ease, color .3s ease; }
+.cap-cell:hover .cap-tool { background: var(--rd-blue); color: #fff; }
+.cap-cell:hover .cap-tool:nth-child(2) { transition-delay: .05s; }
+.cap-cell:hover .cap-tool:nth-child(3) { transition-delay: .1s; }
+.cap-cell:hover .cap-tool:nth-child(4) { transition-delay: .15s; }
+.cap-cell:hover .cap-tool:nth-child(5) { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .cap-cell:hover { transform: none; } }
+.cap-head { display: flex; flex-direction: column; gap: 4px; }
+.cap-n { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; color: var(--rd-ink-soft); }
+.cap-name {
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-blue);
+}
+.cap-desc { flex: 1; font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300; }
+.cap-tools { display: flex; flex-wrap: wrap; gap: 3px; }
+.cap-tool {
+  padding: 6px 12px; border: 1px solid var(--rd-blue); border-radius: 1px; white-space: nowrap;
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue);
+}
+
+/* ── 7b. CONTACT — same look as index.html's contact section (markup: the "contact" partial in js/page-chrome.js) ── */
+#contact { color: #fff; }
+#contact .rd-eyebrow { color: #fff; }
+.contact-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4.5vw, 96px); align-items: start; }
+.contact-l { display: flex; flex-direction: column; gap: var(--rd-gap-md); }
+.contact-h {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h2); line-height: .854; color: #fff;
+}
+.social-item {
+  display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 7px 0;
+  border-bottom: 1px solid #fff; color: #fff;
+  font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300;
+  overflow-wrap: anywhere;
+}
+.social-item .rd-ic { width: 13px; height: 13px; opacity: 1; transform: none; transition: none; }
+.form-wrap { display: flex; flex-direction: column; gap: var(--rd-gap-sm); }
+.f-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.f-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.f-lbl {
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: #fff;
+}
+.f-field input, .f-field textarea {
+  width: 100%; background: #fff; color: var(--rd-black);
+  border: 1px solid #fff; border-radius: 1px; -webkit-appearance: none; appearance: none;
+  font-family: var(--font-rd-mono); font-weight: 300;
+  font-size: var(--rd-fs-small); line-height: 1.625; padding: 8.3px 15px;
+}
+.f-field textarea { min-height: clamp(110px, 7.7vw, 170px); resize: vertical; }
+.f-field input::placeholder, .f-field textarea::placeholder { color: var(--rd-ink-soft); opacity: 1; }
+.f-field input:focus-visible, .f-field textarea:focus-visible { outline: 2px solid #9aa8ff; outline-offset: 2px; }
+.rd-link--light { color: #fff; border-bottom-color: #fff; padding-top: var(--rd-gap-md); align-self: flex-start; cursor: pointer; }
+.rd-link--light:hover, .rd-link--light:focus-visible { color: var(--rd-blue-on-dark); border-bottom-color: var(--rd-blue-on-dark); }
+.rd-link--light:disabled { opacity: .5; cursor: default; }
+.f-status { min-height: 1.5em; font-size: var(--rd-fs-small); line-height: 1.5; color: #fff; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ── 8. FOOTER ───────────────────────────────────────────────── */
+.footer {
+  position: relative; z-index: 10; background: #000; color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 23px var(--rd-pad-x);
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase;
+}
+.footer-links { flex: 1; display: flex; justify-content: center; gap: 24px; }
+.footer-links a { transition: opacity .2s; }
+.footer-links a:hover { opacity: .6; }
+
+/* ── 9. SCROLL REVEAL ────────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s cubic-bezier(.23,1,.32,1), transform .65s cubic-bezier(.23,1,.32,1); }
+.reveal.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+
+/* ── 10. RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .about-row { flex-direction: column; }
+  .contact-inner { grid-template-columns: 1fr; }
+  .footer { flex-direction: column; text-align: center; gap: 14px; }
+  .footer-links { flex: none; }
+}
+@media (max-width: 700px) {
+  .proj-grid { grid-template-columns: 1fr; }
+  .cap-grid { grid-template-columns: 1fr; }
+  .f-row { grid-template-columns: 1fr; }
+  .scroll-cue { display: none; }
+}

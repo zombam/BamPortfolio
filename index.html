@@ -1,907 +1,530 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="aurora-depth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Natcha (Bam) Watcharawittayakul — Creative Technologist & Motion Designer</title>
-<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/shared.css?v=5">
 
-<!-- ╔═══════════════════════════════════════════════╗
-     ║  FONT IMPORTS                                 ║
-     ╚═══════════════════════════════════════════════╝ -->
+<!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Thai:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+Thai:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Emilea.otf" as="font" type="font/otf" crossorigin>
 
 <style>
 /* ╔═══════════════════════════════════════════════════════════════╗
-   ║  0. COLOUR & FONT TOKENS                                       ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   All colour, font-family, and font-size tokens for this page now
-   live in shared.css (AURORA PALETTE + TYPE SCALE sections) so they
-   share one source with systems.html instead of two hand-synced
-   copies. Edit them there — this page just consumes the variables. */
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  1. RESET & BASE                                              ║
+   ║  Colours, font families, type scale, spacing, nav, depth meter ║
+   ║  and the aurora palette all live in css/shared.css (REDESIGN   ║
+   ║  2026 section). This block only holds layout that belongs to   ║
+   ║  the homepage itself.                                          ║
    ╚═══════════════════════════════════════════════════════════════╝ */
+
+/* ── 1. BASE ─────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: var(--font-body);
-  font-size: var(--fs-md); font-weight: 400;
-  color: var(--text-primary);
-  background: rgb(var(--aur-ground-start-r), var(--aur-ground-start-g), var(--aur-ground-start-b));
-  cursor: none;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-rd-mono); font-weight: 300;
+  font-size: var(--rd-fs-body); line-height: 1.667;
+  color: var(--rd-black); background: #fff;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
 }
-a { text-decoration: none; color: inherit; }
-
-/* fixed aurora canvas behind all content */
+a { color: inherit; text-decoration: none; }
+img, video { display: block; max-width: 100%; }
+ul { list-style: none; }
 #aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .page   { position: relative; z-index: 10; }
 
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  2. NAVIGATION                                                ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   The whole top bar (incl. logo size, hairlines, swim animation) now
-   lives in css/shared.css under .aurora-nav — this page just puts
-   that class on <nav> and the shared block does the rest. Edit
-   shared.css to change the nav on every aurora page at once. */
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  3. SHARED MOTIFS (くB彡 mark system)                         ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-
-/* eyebrow row: Thai word + tapering strokes + English label */
-.eyebrow-row {
-  display: flex; align-items: center; gap: .8rem;
-  margin-bottom: .9rem;
-}
-.eyebrow-mark {
-  font-family: var(--font-thai);
-  font-size: var(--fs-sm); font-weight: 600;
-  color: var(--mark-blue);
-  letter-spacing: .04em; flex-shrink: 0;
-}
-.eyebrow-strokes {
-  display: flex; flex-direction: column; gap: 3px; flex-shrink: 0;
-}
-.eyebrow-strokes span {
-  display: block; height: 1.5px; border-radius: 1px;
-  background: var(--mark-blue);
-}
-.eyebrow-strokes span:nth-child(1) { width: 14px; opacity: .9; }
-.eyebrow-strokes span:nth-child(2) { width: 10px; opacity: .55; }
-.eyebrow-strokes span:nth-child(3) { width: 6px;  opacity: .3; }
-.eyebrow-label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs); letter-spacing: .28em; text-transform: uppercase;
-  color: var(--text-accent);
-}
-
-/* arch motif — echoes く shape */
-.arch-mark {
-  position: absolute; width: 26px; height: 16px; pointer-events: none;
-}
-.arch-mark.tl { top: 1.6rem; left: 1.6rem; }
-
-/* hairline corner ticks */
-.corner-ticks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.ct { position: absolute; width: 9px; height: 9px; border-color: rgba(14,30,28,0.18); border-style: solid; }
-.ct.tl { top:28px; left:28px; border-width:1px 0 0 1px; }
-.ct.tr { top:28px; right:28px; border-width:1px 1px 0 0; }
-.ct.bl { bottom:28px; left:28px; border-width:0 0 1px 1px; }
-.ct.br { bottom:28px; right:28px; border-width:0 1px 1px 0; }
-
-/* shared section spacing */
-.section-inner { padding: 5rem 2.5rem; }
-@media (max-width: 768px) { .section-inner { padding: 3.5rem 1.2rem; } }
-
-/* section separator */
-.section-sep { border-top: 0.5px solid rgba(14,30,28,0.07); }
-
-/* glass card (used by WIP, projects, capabilities) */
-.glass {
-  background: rgba(255,255,255,0.48);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.glass:hover { background: rgba(255,255,255,0.70); }
-
-/* custom cursor */
-.cur-dot {
-  position: fixed; z-index: 9999; pointer-events: none;
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--mark-blue);
-  transform: translate(-50%,-50%); transition: width .18s, height .18s;
-}
-.cur-ring {
-  position: fixed; z-index: 9998; pointer-events: none;
-  width: 30px; height: 30px; border-radius: 50%;
-  border: 0.5px solid var(--mark-blue);
-  transform: translate(-50%,-50%);
-  transition: width .22s, height .22s, border-color .22s;
-}
-.cur-label {
-  position: fixed; z-index: 9997; pointer-events: none;
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  letter-spacing: .18em; text-transform: uppercase;
-  color: var(--text-accent); transform: translate(14px,-50%);
-  opacity: 0; transition: opacity .18s; white-space: nowrap;
-}
-.cur-label.show { opacity: 1; }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  4. HERO SECTION                                              ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#hero {
-  height: 100vh; min-height: 680px;
-  display: flex; flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 2.5rem 5rem;
-  padding-top: var(--nav-h);
-  position: relative;
-}
-
-/* entry animations */
-@keyframes riseIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-
-.hero-copy { position: relative; z-index: 2; max-width: 700px; }
-
-.hero-h1 {
-  font-family: var(--font-primary);
-  font-size: clamp(58px, 8.5vw, 90px);
-  font-weight: 700; line-height: .8; letter-spacing: -.025em;
-  color: var(--text-primary); margin-bottom: .5rem;
-  opacity: 0; animation: riseIn .95s ease .5s forwards;
-}
-.hero-h1 em {
-  font-family: var(--font-accent);
-  font-style: italic; font-weight: 500;
-  line-height: .8;
-  color: var(--text-primary);
-  font-size: .78em; display: block; margin-top: .2em;
-}
-.hero-tagline {
-  font-family: var(--font-accent);
-  font-size: clamp(20px, 2vw, 23px);
-  font-style: italic; font-weight: 300;
-  color: var(--text-secondary); margin-bottom: 2rem;
-  opacity: 0; animation: riseIn .85s ease .75s forwards;
-}
-.hero-roles {
-  display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem;
-  opacity: 0; animation: riseIn .8s ease .9s forwards;
-}
-.hero-role {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs); letter-spacing: .16em; text-transform: uppercase;
-  border: 0.5px solid rgba(14,30,28,0.2);
-  color: var(--text-secondary); padding: 5px 12px; border-radius: 1px;
-  transition: all .2s;
-}
-.hero-role.primary {
-  background: rgba(120,130,255,0.1);
-  border-color: rgba(120,130,255,0.4); color: var(--text-accent);
-}
-.hero-ctas {
-  display: flex; gap: .7rem; flex-wrap: wrap;
-  opacity: 0; animation: riseIn .8s ease 1.05s forwards;
-}
-.btn-primary {
-  display: inline-flex; align-items: center; gap: .6rem;
-  font-family: var(--font-mono); font-size: var(--fs-sm);
-  letter-spacing: .18em; text-transform: uppercase;
-  background: var(--mark-blue);
-  color: white;
-  border: 0.5px solid rgba(14,30,28,0.2);
-  padding: .8rem 1.8rem; border-radius: 1px;
-  transition: all .2s; cursor: none;
-}
-.btn-primary:hover { color: white;}
-.btn-secondary {
-  display: inline-flex; align-items: center; gap: .6rem;
-  font-family: var(--font-mono); font-size: var(--fs-sm);
-  letter-spacing: .18em; text-transform: uppercase;
-  color: var(--text-primary);
-  background: transparent;
-  border: 0.5px solid rgba(14,30,28,0.3);
-  padding: .8rem 1.8rem; border-radius: 1px;
-  transition: all .2s; cursor: none;
-}
-.btn-secondary:hover { color: var(--mark-blue); border-color: var(--mark-blue); }
-.btn-icon { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-
-/* scroll cue */
-.scroll-cue {
-  position: absolute; bottom: 4.5rem; right: 2.5rem;
-  z-index: 2; display: flex; flex-direction: column;
-  align-items: center; gap: 8px;
-  opacity: 0; animation: fadeIn 1s ease 1.4s forwards;
-}
-.scroll-track {
-  width: .5px; height: 52px;
-  background: rgba(14,30,28,0.12); position: relative; overflow: hidden;
-}
-.scroll-fill {
-  position: absolute; top: 0; left: 0; width: 100%;
-  background: var(--text-accent);
-  animation: scrollFlow 2.2s ease-in-out 1.4s infinite;
-}
-@keyframes scrollFlow {
-  0%{height:0%;top:0} 50%{height:100%;top:0}
-  51%{height:100%;top:0} 100%{height:0%;top:100%}
-}
-.scroll-lbl {
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  letter-spacing: .3em; text-transform: uppercase;
-  color: var(--text-dim); writing-mode: vertical-rl;
-}
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  5. WIP SECTION (short strip, not a full page)               ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#wip { background: transparent; }
-.wip-header {
-  display: flex; justify-content: space-between;
-  align-items: flex-end; margin-bottom: 2.2rem;
-}
-.wip-title {
-  font-family: var(--font-display);
-  font-size: clamp(24px, 3.5vw, 40px);
-  font-weight: 600; line-height: 1.05; color: var(--text-primary);
-}
-.wip-title em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.wip-ig-link {
-  display: inline-flex; align-items: center; gap: .45rem;
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim);
-  border-bottom: .5px solid rgba(14,30,28,0.12); padding-bottom: 3px;
-  transition: color .2s, border-color .2s;
-}
-.wip-ig-link:hover { color: var(--text-accent); border-bottom-color: var(--text-accent); }
-.wip-ig-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-
-/* grid — horizontal row of 6 equal cards */
-.wip-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 1px; background: rgba(14,30,28,0.06);
-}
-@media (max-width: 900px) { .wip-grid { grid-template-columns: repeat(2, 1fr); } }
-
-.wip-card {
-  position: relative; overflow: hidden; cursor: none;
-  transition: background .22s;
-}
-.wip-card.glass { background: rgba(255,255,255,0.48); }
-.wip-card.glass:hover { background: rgba(255,255,255,0.72); }
-
-.wip-media { width: 100%; aspect-ratio: 1/1; background: rgba(14,30,28,0.04); overflow: hidden; }
-.wip-media img, .wip-media video { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.23,1,.32,1); }
-.wip-card:hover .wip-media img,
-.wip-card:hover .wip-media video { transform: scale(1.05); }
-.wip-media-ph {
-  width: 100%; height: 100%;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: .5rem;
-}
-.wip-media-ph svg { width: 20px; height: 20px; stroke: rgba(14,30,28,0.14); fill: none; stroke-width: .8; }
-.wip-media-ph span { font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: rgba(14,30,28,0.14); }
-
-.wip-info { padding: .75rem .9rem 1rem; }
-.wip-meta { display: flex; justify-content: space-between; margin-bottom: .25rem; }
-.wip-tag { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--text-accent); }
-.wip-date { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
-.wip-caption { font-family: var(--font-accent); font-size: var(--fs-md); font-weight: 300; color: var(--text-secondary); line-height: 1.3; }
-
-.wip-updated { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; color: var(--text-dim); margin-top: .5rem; }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  6. FEATURED PROJECTS                                         ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#featured {}
-.feat-header {
-  display: flex; justify-content: space-between;
-  align-items: flex-end; margin-bottom: 3rem;
-}
-.feat-title {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 50px);
-  font-weight: 600; line-height: 1.05; color: var(--text-primary);
-}
-.feat-title em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.feat-all {
-  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .18em;
-  text-transform: uppercase; color: var(--text-dim);
-  border-bottom: .5px solid rgba(14,30,28,0.15); padding-bottom: 3px;
-  transition: color .2s, border-color .2s;
-}
-.feat-all:hover { color: var(--text-accent); border-color: var(--text-accent); }
-
-/* project asymmetric grid */
-.proj-grid {
-  display: grid; grid-template-columns: repeat(12, 1fr);
-  gap: 1px; background: rgba(14,30,28,0.06);
-}
-.pj {
-  background: rgba(255,255,255,0.48); backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column;
-  cursor: none; transition: background .22s, box-shadow .35s ease;
-}
-.pj:hover { background: rgba(255,255,255,0.72); }
-.pj-a { grid-column: span 12; }                  /* hero — full width        */
-.pj-a .pj-media { aspect-ratio: 16/7; }           /* wider hero media ratio   */
-.pj-b { grid-column: span 6; }                    /* 2×2 grid — top left      */
-.pj-c { grid-column: span 6; }                    /* 2×2 grid — top right     */
-.pj-d { grid-column: span 6; }                    /* 2×2 grid — bottom left   */
-.pj-e { grid-column: span 6; }                    /* 2×2 grid — bottom right  */
-.pj-f { grid-column: span 12; }                   /* link row — full width    */
-
-.pj-media { width: 100%; aspect-ratio: 16/10; background: rgba(14,30,28,0.04); overflow: hidden; position: relative; flex-shrink: 0; }
-
-.pj-media img, .pj-media video { width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.23,1,.32,1); }
-.pj:hover .pj-media img, .pj:hover .pj-media video { transform: scale(1.04); }
-.pj-media-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; }
-.pj-media-ph svg { width: 22px; height: 22px; stroke: rgba(14,30,28,0.14); fill: none; stroke-width: .8; }
-.pj-media-ph span { font-size: var(--fs-xs); letter-spacing: .16em; text-transform: uppercase; color: rgba(14,30,28,0.14); }
-
-.pj-sep { height: .5px; background: rgba(14,30,28,0.07); flex-shrink: 0; }
-.pj-info { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .3rem; }
-.pj-meta { display: flex; justify-content: space-between; align-items: center; }
-.pj-cat { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .2em; text-transform: uppercase; color: var(--text-accent); }
-.pj-year { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; color: var(--text-dim); }
-.pj-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--text-primary); line-height: 1.1; }
-.pj-latin { font-family: var(--font-accent); font-size: var(--fs-md); font-style: italic; color: var(--text-secondary); margin-top: .2rem; }
-.pj-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .4rem; }
-.pj-tag {
-  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .09em;
-  background: rgba(120,130,255,0.08); border: .5px solid rgba(120,130,255,0.25);
-  color: rgba(65,70,225,0.85); padding: 2px 6px; border-radius: 1px;
-}
-.pj-arrow {
-  position: absolute; bottom: .9rem; right: .9rem;
-  width: 28px; height: 28px; border-radius: 50%;
-  border: .5px solid rgba(14,30,28,0.12);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transform: scale(.7); transition: all .22s;
-}
-.pj:hover .pj-arrow { opacity: 1; transform: scale(1); border-color: rgba(120,130,255,0.5); }
-.pj-arrow svg { width: 11px; height: 11px; stroke: rgba(65,70,225,0.85); fill: none; stroke-width: 1.5; }
-.pj-more { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 2rem; }
-/* two-link split version */
-.pj-split { flex-direction: row !important; align-items: stretch !important; padding: 0 !important; }
-.pj-split-cell { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; transition: background .22s; }
-.pj-split-cell:hover { background: rgba(120,130,255,0.05); }
-.pj-split-divider { width: .5px; background: rgba(14,30,28,0.08); flex-shrink: 0; }
-.pj-more-hed { font-family: var(--font-accent); font-size: clamp(17px, 2vw, 26px); font-weight: 300; font-style: italic; color: var(--text-primary); margin-bottom: 1.2rem; line-height: 1.25; }
-.pj-more-link { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--text-accent); border-bottom: .5px solid rgba(120,130,255,0.3); padding-bottom: 3px; transition: all .2s; }
-.pj-more-link:hover { color: rgba(50,55,220,1); }
-.pj-more-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  7. ABOUT STRIP                                               ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#about-strip { display: grid; grid-template-columns: 1fr 1fr; }
-.about-l { padding: 5rem 2.5rem; border-right: .5px solid rgba(14,30,28,0.07); }
-.about-r { padding: 5rem 2.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
-.about-hed { font-family: var(--font-display); font-size: clamp(28px, 4vw, 50px); font-weight: 600; line-height: 1.1; color: var(--text-primary); margin-bottom: 1.8rem; }
-.about-hed em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.about-body { font-size: var(--fs-md); line-height: 2.15; color: var(--text-secondary); max-width: 420px; }
-.about-body p+p { margin-top: 1em; }
-.about-cta { display: inline-flex; align-items: center; gap: .6rem; margin-top: 2rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--text-accent); border-bottom: .5px solid rgba(120,130,255,0.3); padding-bottom: 4px; transition: border-color .2s; }
-.about-cta:hover { border-color: var(--text-accent); }
-.about-cta svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.stat-card { padding: 1.3rem; border: .5px solid rgba(14,30,28,0.08); background: rgba(255,255,255,0.35); backdrop-filter: blur(12px); border-radius: 1px; transition: border-color .3s, background .3s; }
-.stat-card:hover { border-color: rgba(120,130,255,0.4); background: rgba(255,255,255,0.55); }
-.stat-n { font-family: var(--font-display); font-size: 42px; font-weight: 700; color: var(--text-primary); line-height: 1; margin-bottom: .25rem; }
-.stat-n sup { font-size: .48em; color: var(--text-accent); vertical-align: super; }
-.stat-l { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); line-height: 1.7; }
-.avail { padding: 1.3rem; border: .5px solid rgba(14,30,28,0.08); border-left: 2px solid rgba(120,130,255,0.5); background: rgba(255,255,255,0.35); backdrop-filter: blur(12px); }
-.avail-top { display: flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .22em; text-transform: uppercase; color: var(--text-accent); margin-bottom: .7rem; }
-.avail-dot { width: 4px; height: 4px; background: var(--text-accent); border-radius: 50%; animation: pipPulse 2.5s infinite; }
-.avail-body { font-family: var(--font-accent); font-size: 16px; font-style: italic; font-weight: 300; color: var(--text-secondary); line-height: 1.55; }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  8. CAPABILITIES                                              ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#capabilities {}
-.cap-header { margin-bottom: 2.8rem; }
-.cap-title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 50px); font-weight: 600; color: var(--text-primary); line-height: 1.08; }
-.cap-title em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.cap-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: rgba(14,30,28,0.06); }
-.cap-cell { padding: 2rem; background: rgba(255,255,255,0.4); backdrop-filter: blur(14px); transition: background .3s; }
-.cap-cell:hover { background: rgba(255,255,255,0.65); }
-.cap-n { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .28em; color: var(--text-dim); margin-bottom: .9rem; display: block; }
-.cap-name { font-family: var(--font-accent); font-size: 18px; font-weight: 300; font-style: italic; color: var(--text-primary); margin-bottom: .5rem; line-height: 1.2; }
-.cap-desc { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.9; }
-.cap-tools { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .9rem; }
-.cap-tool { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .09em; color: var(--text-dim); border: .5px solid rgba(14,30,28,0.12); padding: 2px 6px; border-radius: 1px; transition: color .2s, border-color .2s; }
-.cap-cell:hover .cap-tool { color: rgba(50,55,220,0.9); border-color: rgba(120,130,255,0.35); }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  9. CONTACT                                                   ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#contact {}
-.contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-.contact-hed { font-family: var(--font-display); font-size: clamp(36px, 5vw, 68px); font-weight: 700; line-height: 1; color: var(--text-primary); margin-bottom: 1rem; }
-.contact-hed em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.contact-sub { font-size: var(--fs-md); color: var(--text-secondary); line-height: 2.1; max-width: 380px; margin-bottom: 2.5rem; }
-.social-list { display: flex; flex-direction: column; }
-.social-item { display: flex; align-items: center; gap: .8rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); padding: .65rem 0; border-bottom: .5px solid rgba(14,30,28,0.06); transition: color .2s; }
-.social-item:hover { color: rgba(50,55,220,1); }
-.social-item svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.4; opacity: .55; flex-shrink: 0; }
-/* form */
-.form-wrap { display: flex; flex-direction: column; gap: .7rem; }
-.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.f-field { display: flex; flex-direction: column; gap: .32rem; }
-.f-field.full { grid-column: span 2; }
-.f-lbl { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--text-dim); }
-.f-field input, .f-field select, .f-field textarea {
-  background: rgba(255,255,255,0.45); backdrop-filter: blur(10px);
-  border: .5px solid rgba(14,30,28,0.12);
-  color: var(--text-primary); font-family: var(--font-mono);
-  font-size: var(--fs-sm); font-weight: 400;
-  padding: .7rem .9rem; outline: none; border-radius: 1px;
-  width: 100%; transition: border-color .22s, background .22s; -webkit-appearance: none;
-}
-.f-field input:focus, .f-field select:focus, .f-field textarea:focus { border-color: rgba(120,130,255,0.6); background: rgba(255,255,255,0.75); }
-.f-field input::placeholder, .f-field textarea::placeholder { color: var(--text-dim); }
-.f-field textarea { min-height: 110px; resize: vertical; }
-.f-field select option { background: #fff; }
-.f-submit { display: inline-flex; align-items: center; gap: .6rem; margin-top: .3rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .2em; text-transform: uppercase; color: #fff; background: rgba(120,130,255,0.9); border: none; padding: .85rem 2rem; border-radius: 1px; transition: background .2s; align-self: flex-start; cursor: none; }
-.f-submit:hover { background: rgba(120,130,255,1); }
-.f-submit svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  UX IMPROVEMENTS                                              ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-
-/* ── Smooth reveal on scroll (intersection observer) ── */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.65s cubic-bezier(0.23,1,0.32,1),
-              transform 0.65s cubic-bezier(0.23,1,0.32,1);
-}
-.reveal.visible { opacity: 1; transform: translateY(0); }
-
-/* ── Section inner consistent max-width + padding ── */
-.section-inner { padding: 5rem 2.5rem; }
-#about-strip .about-l,
-#about-strip .about-r { padding: 5rem 2.5rem; }
-
-/* ── Hero: larger tagline breathing room ── */
-.hero-tagline { margin-bottom: 2.4rem; }
-
-/* ── WIP cards: add read-more arrow ── */
-.wip-card { transition: background .22s, transform .22s, box-shadow .35s ease; }
-.wip-card:hover { transform: translateY(-2px); }
-
-/* ── Project hero card: more prominent title at full width ── */
-.pj-a .pj-title { font-size: 26px; }
-.pj-a .pj-info { padding: 1.4rem 1.6rem 1.6rem; }
-
-/* ── 2×2 cards: equal media height ── */
-.pj-b .pj-media,
-.pj-c .pj-media,
-.pj-d .pj-media,
-.pj-e .pj-media { aspect-ratio: 4/3; }
-
-/* ── Split link row: taller, more inviting ── */
-.pj-f .pj-split-cell { padding: 2.5rem 3rem; min-height: 140px; }
-.pj-f .pj-more-hed { font-size: clamp(20px, 2.5vw, 30px); }
-
-/* ── About section: sticky right column ── */
-.about-r { position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
-
-/* ── Capabilities: number labels as large decorative accent ── */
-.cap-cell { position: relative; }
-.cap-n { font-size: var(--fs-xs); }
-
-/* ── Contact: form fields slightly more spacious ── */
-.f-field input,
-.f-field select,
-.f-field textarea { padding: .8rem 1rem; }
-
-/* ── Footer: thicker top border, more breathing room ── */
-.footer { padding: 1.8rem 2.5rem; border-top-width: 1px; }
-
-/* ── Skip-to-content for accessibility ── */
 .skip-link {
-  position: fixed; top: -100px; left: 1rem;
-  background: var(--mark-blue); color: #fff;
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  letter-spacing: .14em; text-transform: uppercase;
-  padding: .6rem 1rem; border-radius: 1px; z-index: 9999;
-  transition: top .2s;
+  position: fixed; top: -100px; left: 1rem; z-index: 9999;
+  background: var(--rd-blue); color: #fff; padding: .6rem 1rem; border-radius: 1px;
+  font-family: var(--font-rd-mono); font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; transition: top .2s;
 }
 .skip-link:focus { top: 1rem; }
+:focus-visible { outline: 2px solid var(--rd-blue); outline-offset: 3px; }
 
-/* ── Section transitions: subtle top fade for each section ── */
-.section-sep {
-  border-top: 0.5px solid rgba(14,30,28,0.07);
+/* ── 2. CUSTOM CURSOR (mouse devices only) ─────────────────────
+   Inner marker = the same sparkle as the depth meter (mask of media/icons/sparkle.svg).
+   It spins while you hover a link. Everything moves with `translate`/`scale`/`rotate`
+   (compositor-only), never left/top/width, so moving the mouse costs no layout work. */
+.cur-dot, .cur-ring, .cur-label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body, a, button { cursor: none; }
+  .cur-dot, .cur-ring, .cur-label { display: block; }
+}
+.cur-dot, .cur-ring, .cur-label { position: fixed; left: 0; top: 0; pointer-events: none; will-change: translate; }
+.cur-dot {
+  z-index: 9999; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px;
+  background: var(--rd-blue);
+  -webkit-mask: url('media/icons/sparkle.svg') center / contain no-repeat;
+          mask: url('media/icons/sparkle.svg') center / contain no-repeat;
+  transform: none; border-radius: 0; mix-blend-mode: normal;   /* cancel the older pages' cursor rules in shared.css (centring transform + multiply blend hid it on black) */
+  transition: scale .25s ease, background-color .3s ease;
+}
+.cur-dot.spin { scale: 1.35; animation: curSpin 1.4s linear infinite; }
+@keyframes curSpin { to { rotate: 360deg; } }
+.cur-ring {
+  z-index: 9998; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  border: 0.5px solid rgba(var(--rd-blue-rgb), 0.45); transform: none;
+  transition: scale .25s ease, border-color .25s ease;
+}
+.cur-ring.big { scale: 1.47; border-color: rgba(var(--rd-blue-rgb), 0.6); }
+.cur-label {
+  z-index: 9997;
+  font-family: var(--font-rd-mono); font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue);
+  transform: translate(16px,-50%); opacity: 0; transition: opacity .18s; white-space: nowrap;
+}
+.cur-label.show { opacity: 1; }
+:root.is-night .cur-dot { background: #fff; }
+:root.is-night .cur-ring { border-color: rgba(255,255,255,0.5); }
+:root.is-night .cur-label { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .cur-dot.spin { animation: none; } }
+
+/* ── 3. HERO ─────────────────────────────────────────────────── */
+#hero {
   position: relative;
+  min-height: 100vh; min-height: max(640px, 100svh);
+  display: flex; align-items: center;
+  padding-top: var(--rd-nav-h);
 }
-
-/* ── Mobile adjustments ── */
-@media (max-width: 768px) {
-  .section-inner { padding: 3.5rem 1.2rem; }
-  #about-strip { grid-template-columns: 1fr; }
-  #about-strip .about-l { padding: 3.5rem 1.2rem; border-right: none; border-bottom: .5px solid rgba(14,30,28,0.07); }
-  #about-strip .about-r { padding: 3.5rem 1.2rem; position: static; }
-  .cap-grid { grid-template-columns: 1fr; }
-  .contact-inner { grid-template-columns: 1fr; }
-  .proj-grid { grid-template-columns: 1fr; }
-  .pj-a, .pj-b, .pj-c, .pj-d, .pj-e, .pj-f { grid-column: span 1 !important; }
-  .pj-f { grid-column: span 1 !important; }
-  .pj-split { flex-direction: column !important; }
-  .pj-split-divider { width: 100% !important; height: .5px !important; }
-  .hero-h1 { font-size: clamp(42px, 12vw, 72px); }
+.hero-copy {
+  position: relative; z-index: 2;
+  width: min(100%, max(56.1vw, 520px)); max-width: 1100px;
+  padding: clamp(40px, 5.6vw, 120px) var(--rd-inset);
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--rd-gap-md);
 }
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  10. FOOTER                                                   ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-.footer {
-  position: relative; z-index: 10;
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 1.4rem 2.5rem;
-  border-top: .5px solid rgba(14,30,28,0.08);
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim);
+.hero-roles {
+  display: flex; flex-direction: column; gap: 8px;
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-ink-soft);
 }
-.footer-links { display: flex; gap: 1.8rem; }
-.footer-link { transition: color .2s; }
-.footer-link:hover { color: var(--text-accent); }
+.hero-h1 {
+  display: flex; flex-direction: column; gap: .115em;
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h1); line-height: .88; letter-spacing: -.025em;
+  color: var(--rd-black);
+}
+.hero-tagline { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; }
+.hero-ctas { display: flex; flex-wrap: wrap; column-gap: clamp(28px, 4.2vw, 96px); }   /* extra room so a hovered link's stretched underline never touches its neighbour */
 
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  11. OCEAN FLOAT (homepage only)                              ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   Two effects, both intentionally tiny:
-   1. A slow, staggered bob on a few surfaces (role pills, project
-      cards, WIP thumbnails) so they read as gently adrift rather
-      than static — like debris on calm water, not a bounce/wobble.
-   2. A soft blue glow that brightens as the cursor nears one of
-      those surfaces (set via --water-glow, see script G below),
-      like disturbing bioluminescent water. Fades out again once the
-      cursor moves away — never a hard on/off, no layout shift.
-   Respects prefers-reduced-motion; the glow alone (no motion) still
-   applies since it's a colour/opacity change, not movement. */
+/* Hero frame — the ORIGINAL site's look: hairline corner ticks + a small, light "SCROLL"
+   with its flowing line. Fixed to the screen so it stays while you're in the hero, then
+   fades out (opacity = 1 − --chrome-o) as the nav and the depth meter fade in. */
+.corner-ticks {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  opacity: calc(1 - var(--chrome-o, 0));
+}
+.ct { position: absolute; width: 9px; height: 9px; border: 0 solid rgba(14,30,28,0.18); }
+.ct.tl { top: calc(var(--rd-nav-h) + 8px); left: 28px; border-width: 1px 0 0 1px; }   /* pushed below the always-visible .brand-mark so they never overlap */
+.ct.tr { top: 28px;    right: 28px; border-width: 1px 1px 0 0; }
+.ct.bl { bottom: 28px; left: 28px;  border-width: 0 0 1px 1px; }
+.ct.br { bottom: 28px; right: 28px; border-width: 0 1px 1px 0; }
+
+/* same vertical line as the depth meter, so the cue turns into the meter instead of just vanishing */
+.scroll-cue {
+  position: fixed; z-index: 5; pointer-events: none;
+  right: var(--dm-cx); transform: translateX(50%); bottom: 4.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: calc(1 - var(--chrome-o, 0));
+}
+.scroll-track { position: relative; overflow: hidden; width: .5px; height: 52px; background: rgba(14,30,28,0.12); }
+.scroll-fill { position: absolute; top: 0; left: 0; width: 100%; background: var(--rd-blue); animation: scrollFlow 2.2s ease-in-out 1.4s infinite; }
+.scroll-lbl {
+  writing-mode: vertical-rl;
+  font-family: var(--font-rd-mono); font-weight: 400;
+  font-size: var(--fs-xs); letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(14,30,28,0.65);
+}
+@keyframes scrollFlow { 0% { height: 0%; top: 0; } 50% { height: 100%; top: 0; } 51% { height: 100%; top: 0; } 100% { height: 0%; top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .scroll-fill { animation: none; height: 100%; } }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes oceanBob {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-5px); }
-  }
-  .hero-role, .pj:not(.pj-more), .wip-media {
-    animation: oceanBob 7.4s ease-in-out infinite;
-  }
-  .hero-role:nth-of-type(2) { animation-duration: 8.1s; animation-delay: -2.6s; }
-  .hero-role:nth-of-type(3) { animation-duration: 6.7s; animation-delay: -4.9s; }
+  .hero-copy > * { opacity: 0; animation: riseIn .9s ease forwards; }
+  .hero-copy > :nth-child(1) { animation-delay: .25s; }
+  .hero-copy > :nth-child(2) { animation-delay: .4s; }
+  .hero-copy > :nth-child(3) { animation-delay: .6s; }
+  .hero-copy > :nth-child(4) { animation-delay: .75s; }
+}
+
+/* ── 4. WORK IN PROGRESS ─────────────────────────────────────── */
+section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-direction: column; gap: var(--rd-gap-md); }
+.head-stack { display: flex; flex-direction: column; gap: var(--rd-gap-md); }
+.wip-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--rd-gap-md); }
+.wip-ig {
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-black);
+  transition: color .2s;
+}
+.wip-ig:hover { color: var(--rd-blue); }
+.wip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.wip-card { background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+.wip-media { position: relative; isolation: isolate; aspect-ratio: 415 / 335.5; background: var(--rd-media-ph); overflow: hidden; }
+.wip-media img, .wip-media video { width: 100%; height: 100%; object-fit: cover; }
+.wip-meta { display: flex; flex-direction: column; gap: 2px; padding: var(--rd-pad-md); }
+.wip-desc {
+  font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300; min-height: 3.25em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.wip-date {
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-ink-soft);
+}
+/* .pj/.pj-media/.pj-info/etc, .has-media (the blue-tint hover fade), and
+   .empty-note now live in shared.css's "PROJECT CARD" section, shared with
+   systems.html and (later) graphics.html. This page's own extra trigger for
+   .wip-card (a card type that only exists here) stays local. */
+.wip-card:hover .has-media::after { opacity: 0; }
+
+/* ── 5. FEATURED WORKS ───────────────────────────────────────── */
+.proj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.feat-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.feat-links .rd-link { justify-self: start; }
+
+/* ── 6. ABOUT ────────────────────────────────────────────────── */
+.about-inner { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rd-gap-md); width: 100%; }
+.about-row { display: flex; align-items: flex-start; gap: var(--rd-gap-md); width: 100%; }
+.about-row > * { flex: 1 1 0; min-width: 0; }
+.about-body p { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; }
+.about-body p + p { margin-top: 1.11em; }
+.about-body .accent { color: var(--rd-blue); }
+
+/* ── 7. CAPABILITIES ─────────────────────────────────────────── */
+.cap-title .ln:first-child { color: rgba(14,30,28,0.9); }
+.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-gap-grid); background: rgba(255,255,255,0.06); }
+.cap-cell {
+  position: relative; overflow: hidden; --mx: 50%; --my: 50%;
+  display: flex; flex-direction: column; gap: clamp(8px, .85vw, 16px);   /* Figma: 12px */
+  padding: clamp(20px, 2.25vw, 44px);
+  background: #fbfcff; border-radius: 10px;   /* Figma: white @90% on the pale blue — kept opaque so cards don't turn grey when the page fades to black */
+}
+.cap-cell > * { position: relative; z-index: 1; }
+/* hover: the box lifts, a soft blue light follows the cursor inside it,
+   the number turns blue and the tags fill in one by one */
+.cap-cell::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle 260px at var(--mx) var(--my), rgba(var(--rd-blue-rgb), 0.13), transparent 70%);
+  opacity: 0; transition: opacity .35s ease;
+}
+.cap-cell { transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease; }
+.cap-cell:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -22px rgba(var(--rd-blue-rgb), 0.45); }
+.cap-cell:hover::before { opacity: 1; }
+.cap-n { transition: color .3s ease; }
+.cap-cell:hover .cap-n { color: var(--rd-blue); }
+.cap-tool { transition: background-color .3s ease, color .3s ease; }
+.cap-cell:hover .cap-tool { background: var(--rd-blue); color: #fff; }
+.cap-cell:hover .cap-tool:nth-child(2) { transition-delay: .05s; }
+.cap-cell:hover .cap-tool:nth-child(3) { transition-delay: .1s; }
+.cap-cell:hover .cap-tool:nth-child(4) { transition-delay: .15s; }
+.cap-cell:hover .cap-tool:nth-child(5) { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .cap-cell:hover { transform: none; } }
+.cap-head { display: flex; flex-direction: column; gap: 4px; }
+.cap-n { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; color: var(--rd-ink-soft); }
+.cap-name {
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-blue);
+}
+.cap-desc { flex: 1; font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300; }
+.cap-tools { display: flex; flex-wrap: wrap; gap: 3px; }
+.cap-tool {
+  padding: 6px 12px; border: 1px solid var(--rd-blue); border-radius: 1px; white-space: nowrap;
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue);
+}
+
+/* ── 8. CONTACT ──────────────────────────────────────────────── */
+#contact { color: #fff; }   /* black comes from the aurora canvas fading to black behind it */
+#contact .rd-eyebrow { color: #fff; }
+.contact-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4.5vw, 96px); align-items: start; }
+.contact-l { display: flex; flex-direction: column; gap: var(--rd-gap-md); }
+.contact-h {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h2); line-height: .854; color: #fff;
+}
+.social-item {
+  display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 7px 0;
+  border-bottom: 1px solid #fff; color: #fff;
+  font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300;
+  overflow-wrap: anywhere;
+}
+.social-item .rd-ic { width: 13px; height: 13px; opacity: 1; transform: none; transition: none; }   /* no hover effect on the contact list */
+.form-wrap { display: flex; flex-direction: column; gap: var(--rd-gap-sm); }
+.f-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.f-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.f-lbl {
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: #fff;
+}
+.f-field input, .f-field textarea {
+  width: 100%; background: #fff; color: var(--rd-black);
+  border: 1px solid #fff; border-radius: 1px; -webkit-appearance: none; appearance: none;
+  font-family: var(--font-rd-mono); font-weight: 300;
+  font-size: var(--rd-fs-small); line-height: 1.625; padding: 8.3px 15px;
+}
+.f-field textarea { min-height: clamp(110px, 7.7vw, 170px); resize: vertical; }
+.f-field input::placeholder, .f-field textarea::placeholder { color: var(--rd-ink-soft); opacity: 1; }
+.f-field input:focus-visible, .f-field textarea:focus-visible { outline: 2px solid #9aa8ff; outline-offset: 2px; }
+.rd-link--light { color: #fff; border-bottom-color: #fff; padding-top: var(--rd-gap-md); align-self: flex-start; cursor: pointer; }
+.rd-link--light:hover, .rd-link--light:focus-visible { color: var(--rd-blue-on-dark); border-bottom-color: var(--rd-blue-on-dark); }
+.rd-link--light:disabled { opacity: .5; cursor: default; }
+.f-status { min-height: 1.5em; font-size: var(--rd-fs-small); line-height: 1.5; color: #fff; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ── 9. FOOTER ───────────────────────────────────────────────── */
+.footer {
+  position: relative; z-index: 10; background: #000; color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 23px var(--rd-pad-x);
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase;
+}
+.footer-links { flex: 1; display: flex; justify-content: center; gap: 24px; }
+.footer-links a { transition: opacity .2s; }
+.footer-links a:hover { opacity: .6; }
+
+/* ── 10. SCROLL REVEAL ───────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s cubic-bezier(.23,1,.32,1), transform .65s cubic-bezier(.23,1,.32,1); }
+.reveal.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+/* ── 11. OCEAN FLOAT — slow bob on cards + a soft glow near the cursor ── */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes oceanBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .pj, .wip-media { animation: oceanBob 7.4s ease-in-out infinite; }
   .pj:nth-of-type(3n+1) { animation-delay: -.8s; }
   .pj:nth-of-type(3n+2) { animation-duration: 8.3s; animation-delay: -3.2s; }
   .pj:nth-of-type(3n)   { animation-duration: 6.5s; animation-delay: -5.6s; }
   .wip-card:nth-child(2) .wip-media { animation-duration: 7.9s; animation-delay: -1.7s; }
   .wip-card:nth-child(3) .wip-media { animation-duration: 6.6s; animation-delay: -4s; }
-  .wip-card:nth-child(4) .wip-media { animation-duration: 8.7s; animation-delay: -5.9s; }
 }
-.hero-role, .pj:not(.pj-more), .wip-card {
-  /* box-shadow .35s eased in via each element's own `transition` above
-     (merged there, not redeclared here, so their existing background/
-     transform transitions on hover aren't clobbered) */
+.pj, .wip-card {
   --water-glow: 0;
-  box-shadow: 0 0 calc(var(--water-glow) * 22px) calc(var(--water-glow) * 3px) rgba(120,180,255, calc(var(--water-glow) * 0.4));
+  box-shadow: 0 0 calc(var(--water-glow) * 22px) calc(var(--water-glow) * 3px) rgba(90,150,255, calc(var(--water-glow) * 0.4));
+}
+
+/* ── 12. RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .about-row { flex-direction: column; }
+  .contact-inner { grid-template-columns: 1fr; }
+  .footer { flex-direction: column; text-align: center; gap: 14px; }
+  .footer-links { flex: none; }
+}
+@media (max-width: 700px) {
+  .wip-grid { grid-template-columns: 1fr; }
+  .proj-grid { grid-template-columns: 1fr; }
+  .feat-links { grid-template-columns: 1fr; gap: 0; }
+  .cap-grid { grid-template-columns: 1fr; }
+  .f-row { grid-template-columns: 1fr; }
+  .scroll-cue { display: none; }
 }
 </style>
 <script src="js/sanity-data.js"></script>
+<script src="js/project-card.js"></script>
+<noscript><style>#contact{background:#000}</style></noscript>
 </head>
 <body>
 <a href="#hero" class="skip-link">Skip to content</a>
 
-<!-- ╔═══════════════════════════════════════════════╗
-     ║  AURORA CANVAS (fixed, behind everything)     ║
-     ╚═══════════════════════════════════════════════╝ -->
-<canvas id="aurora"></canvas>
+<!-- aurora canvas: fixed, behind everything -->
+<canvas id="aurora" aria-hidden="true"></canvas>
 
-<!-- ╔═══════════════════════════════════════════════╗
-     ║  CUSTOM CURSOR                                ║
-     ╚═══════════════════════════════════════════════╝ -->
+<!-- custom cursor -->
 <div class="cur-dot"></div>
 <div class="cur-ring"></div>
 <div class="cur-label"></div>
 
-<!-- ╔═══════════════════════════════════════════════╗
-     ║  SCROLL PROGRESS BAR                         ║
-     ╚═══════════════════════════════════════════════╝ -->
-<div id="progress-bar"><div id="progress-fill"></div></div>
-
-<!-- ╔═══════════════════════════════════════════════╗
-     ║  NAVIGATION                                   ║
-     ╚═══════════════════════════════════════════════╝ -->
-<nav class="nav aurora-nav">
-  <!-- Logo: starts rotated -90°, hover reveals octopus -->
-  <div class="nav-logo">
-    <a href="index.html" class="nav-logo-link" title="Back to homepage">
-      <span class="nav-logo-glyph">
-        <svg viewBox="0 0 801 801" fill-rule="evenodd">
-          <path d="M489,551 L490,573 L493,594 L504,628 L511,641 L522,656 L537,671 L547,678
-            L561,659 L574,638 L569,635 L557,623 L546,605 L539,581 L537,551 Z
-            M376,551 L377,575 L383,607 L390,626 L398,641 L408,655 L423,670 L434,678
-            L454,650 L461,638 L457,636 L443,622 L433,605 L426,581 L424,551 Z
-            M263,551 L263,563 L266,590 L270,607 L276,624 L283,638 L294,654 L311,671
-            L321,678 L348,639 L338,631 L329,621 L319,603 L312,576 L311,551 Z
-            M263,335 L263,437 L266,453 L281,482 L309,504 L333,511 L355,511 L384,501
-            L400,488 L427,506 L446,511 L468,511 L489,505 L506,495 L521,480 L531,463
-            L537,441 L537,335 Z
-            M425,383 L488,383 L489,384 L489,438 L487,444 L482,452 L474,459 L468,462
-            L460,463 L459,464 L449,463 L438,458 L428,447 L424,436 L424,384 Z
-            M312,383 L375,383 L376,384 L376,438 L374,444 L369,452 L361,459 L355,462
-            L347,463 L346,464 L336,463 L325,458 L316,449 L311,437 L311,384 Z
-            M222,272 L260,301 L368,158 L393,144 L415,146 L434,160 L540,301 L578,271
-            L460,118 L425,99 L391,96 L364,103 L334,124 Z"
-            fill="currentColor"/>
-        </svg>
-      </span>
-    </a>
+<!-- depth meter: fixed on the right edge, fades in once you scroll off the top -->
+<div class="depth-meter" aria-hidden="true" style="--chrome-o:0">
+  <span class="dm-done"></span>
+  <span class="dm-todo"></span>
+  <span class="dm-spark"></span>
+  <div class="dm-readout">
+    <span class="dm-zone" id="dm-zone">Surface</span>
+    <span class="dm-depth" id="dm-depth">Zone 01 · 0 px</span>
   </div>
+</div>
 
-  <!-- Nav links -->
-  <div class="nav-links">
-    <a href="systems.html"  class="nav-link">Systems</a>
-    <a href="graphics.html" class="nav-link">Graphics</a>
-    <a href="about.html"    class="nav-link">About</a>
-    <a href="#contact"      class="nav-link">Contact</a>
+<!-- logo: always visible, independent of the nav bar's scroll fade below,
+     so there's always a way back to the homepage. -->
+<a href="index.html" class="brand-mark" title="Back to homepage" aria-label="Bam — homepage">
+  <span class="glyph">
+    <svg viewBox="0 0 801 801" fill-rule="evenodd" aria-hidden="true">
+      <path d="M489,551 L490,573 L493,594 L504,628 L511,641 L522,656 L537,671 L547,678
+        L561,659 L574,638 L569,635 L557,623 L546,605 L539,581 L537,551 Z
+        M376,551 L377,575 L383,607 L390,626 L398,641 L408,655 L423,670 L434,678
+        L454,650 L461,638 L457,636 L443,622 L433,605 L426,581 L424,551 Z
+        M263,551 L263,563 L266,590 L270,607 L276,624 L283,638 L294,654 L311,671
+        L321,678 L348,639 L338,631 L329,621 L319,603 L312,576 L311,551 Z
+        M263,335 L263,437 L266,453 L281,482 L309,504 L333,511 L355,511 L384,501
+        L400,488 L427,506 L446,511 L468,511 L489,505 L506,495 L521,480 L531,463
+        L537,441 L537,335 Z
+        M425,383 L488,383 L489,384 L489,438 L487,444 L482,452 L474,459 L468,462
+        L460,463 L459,464 L449,463 L438,458 L428,447 L424,436 L424,384 Z
+        M312,383 L375,383 L376,384 L376,438 L374,444 L369,452 L361,459 L355,462
+        L347,463 L346,464 L336,463 L325,458 L316,449 L311,437 L311,384 Z
+        M222,272 L260,301 L368,158 L393,144 L415,146 L434,160 L540,301 L578,271
+        L460,118 L425,99 L391,96 L364,103 L334,124 Z"
+        fill="currentColor"/>
+    </svg>
+  </span>
+</a>
+
+<!-- top bar: hidden at the very top of the page, fades in as you scroll -->
+<nav class="rd-nav is-hidden" aria-label="Main" style="--chrome-o:0">
+  <div class="rd-nav-links">
+    <a href="systems.html">Systems</a>
+    <a href="graphics.html">Graphics</a>
+    <a href="about.html">About</a>
+    <a href="#contact">Contact</a>
   </div>
-
 </nav>
 
-<!-- ╔═══════════════════════════════════════════════════════════════╗
-     ║  PAGE CONTENT                                                ║
-     ╚═══════════════════════════════════════════════════════════════╝ -->
 <div class="page">
 
-  <!-- ── SECTION 01: HERO ── -->
+  <!-- ── 01 HERO ── -->
   <section id="hero">
-    <div class="corner-ticks">
+    <div class="corner-ticks" aria-hidden="true">
       <div class="ct tl"></div><div class="ct tr"></div>
       <div class="ct bl"></div><div class="ct br"></div>
     </div>
 
-    <!-- く arch motif -->
-    <div class="arch-mark tl">
-      <svg viewBox="0 0 100 60" fill="none">
-        <path d="M5 55 L42 8 C46 3 54 3 58 8 L95 55"
-          stroke="var(--mark-blue)" stroke-width="6" stroke-linecap="round"/>
-      </svg>
-    </div>
-
     <div class="hero-copy">
-      <!-- Eyebrow: Thai word + strokes + English label -->
-      <div class="eyebrow-row">
-        <span class="eyebrow-mark"> แบม</span>
-        <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-        <span class="eyebrow-label">London · 2026</span>
-      </div>
-
-      <h1 class="hero-h1">
-        Bam
-        <em>Natcha</em>
-      </h1>
-      <p class="hero-tagline">Creative Technologist building data-driven systems and interactive experiences inspired by natural dynamics.</p>
-
-      <div class="hero-roles">
-        <span class="hero-role">INTERACTION</span>
-        <span class="hero-role">DATA VISUALIZATION</span>
-        <span class="hero-role">PROCEDURAL DESIGN</span>
-      </div>
-
+      <ul class="hero-roles">
+        <li>/Data visualization</li>
+        <li>/Interaction</li>
+        <li>/Procedural design</li>
+      </ul>
+      <h1 class="hero-h1 bg-sensitive"><span>Bam</span> <span>Natcha</span></h1>
+      <p class="hero-tagline bg-sensitive">Creative Technologist building data-driven systems and interactive experiences inspired by natural dynamics</p>
       <div class="hero-ctas">
-        <a href="systems.html" class="btn-primary">
-          Systems & Computation
-          <svg class="btn-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <a href="graphics.html" class="btn-secondary">
-          Graphics & Motion
-          <svg class="btn-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+        <a href="systems.html" class="rd-link">Systems &amp; Computation <span class="rd-ic rd-ic--arrow" aria-hidden="true"></span></a>
+        <a href="graphics.html" class="rd-link">Graphics &amp; Motion <span class="rd-ic rd-ic--arrow" aria-hidden="true"></span></a>
       </div>
     </div>
 
-    <div class="scroll-cue">
-      <div class="scroll-track"><div class="scroll-fill"></div></div>
-      <span class="scroll-lbl">Scroll</span>
+    <div class="scroll-cue" aria-hidden="true"><span class="scroll-track"><span class="scroll-fill"></span></span><span class="scroll-lbl">Scroll</span></div>
+  </section>
+
+  <!-- ── 02 WORK IN PROGRESS ── -->
+  <section id="wip" class="block">
+    <div class="wip-header reveal">
+      <div class="head-stack">
+        <div class="rd-eyebrow"><span class="rd-eyebrow-th">กำลังทำ</span><span>/</span><span>Work in progress</span></div>
+        <h2 class="rd-h2 bg-sensitive"><span class="ln">Currently</span><span class="ln accent">in the studio</span></h2>
+      </div>
+      <a href="https://www.instagram.com/fluxyrium/" target="_blank" rel="noopener" class="wip-ig">@fluxyrium</a>
+    </div>
+    <div class="wip-grid reveal" id="wip-grid"></div>
+  </section>
+
+  <!-- ── 03 FEATURED WORKS ── -->
+  <section id="featured" class="block">
+    <div class="head-stack reveal">
+      <div class="rd-eyebrow"><span class="rd-eyebrow-th">ไฮไลท์</span><span>/</span><span>Featured</span></div>
+      <h2 class="rd-h2 bg-sensitive"><span class="ln">Featured</span><span class="ln accent">works</span></h2>
+    </div>
+    <!-- cards are rendered by script C from Sanity: systems.featured + graphics.featured
+         + any project with featuredHome on. Curate them in the Sanity Studio. -->
+    <div class="proj-grid reveal" id="proj-grid"></div>
+    <div class="feat-links reveal">
+      <a href="systems.html" class="rd-link rd-link--sm">All creative tech work <span class="rd-ic rd-ic--arrow18 rd-ic--sm" aria-hidden="true"></span></a>
+      <a href="graphics.html" class="rd-link rd-link--sm">All design &amp; video work <span class="rd-ic rd-ic--arrow18 rd-ic--sm" aria-hidden="true"></span></a>
     </div>
   </section>
 
-  <!-- ── SECTION 02: STUDIO / WIP (short strip) ──
-  <section id="wip" class="section-sep">
-    <div class="section-inner">
-      <div class="wip-header reveal">
-        <div>
-          <div class="eyebrow-row">
-            <span class="eyebrow-mark">กำลังทำ</span>
-            <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-            <span class="eyebrow-label">Work in progress</span>
-          </div>
-          <h2 class="wip-title">Currently<br><em>in the studio</em></h2>
-        </div>
-        <div style="text-align:right">
-          <a href="https://www.instagram.com/fluxyrium/" target="_blank" class="wip-ig-link">
-            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/>
-              <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            @fluxyrium
-          </a>
-          <div class="wip-updated" id="wip-updated"></div>
+  <!-- ── 04 ABOUT ── -->
+  <section id="about-strip" class="block">
+    <div class="about-inner reveal">
+      <div class="rd-eyebrow"><span class="rd-eyebrow-th">เกี่ยวกับฉัน</span><span>/</span><span>About me</span></div>
+      <div class="about-row bg-sensitive">
+        <h2 class="rd-h2">A <span class="accent">technologist</span> trained first as a <span class="accent">fine artist</span></h2>
+        <div class="about-body">
+          <p>I'm Bam, a London-based <span class="accent">Creative Technologist</span> and <span class="accent">Designer</span>. I blend real-time computation with polished visual craft to build interactive, data-driven experiences.</p>
+          <p>Often drawing structural inspiration from oceanology and octopus neurobiology, I transform complex technical logic into intuitive, living digital interfaces.</p>
+          <p>M.Sc. Creative Computing, UAL (Distinction, 2025). B.A. Fine &amp; Applied Arts, Chulalongkorn University (2nd Class Honours, 2019).</p>
         </div>
       </div>
-      <div class="wip-grid" id="wip-grid"></div>
-    </div>
-  </section> -->
-
-  <!-- ── SECTION 03: FEATURED PROJECTS ── -->
-  <section id="featured" class="section-sep">
-    <div class="section-inner">
-      <div class="feat-header reveal">
-        <div>
-          <div class="eyebrow-row">
-            <span class="eyebrow-mark">ไฮไลท์</span>
-            <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-
-          </div>
-          <h2 class="feat-title">Selected<br><em>specimens</em></h2>
-        </div>
-      </div>
-
-      <div class="proj-grid" id="proj-grid">
-        <!-- Cards populated by JS (data-loader script) from Sanity:
-             systems.featured (as the big pj-a hero) + graphics.featured +
-             any project with featuredHome:true, inserted before this
-             static "more" row. Curate what shows here by toggling
-             featuredHome per project in the Sanity Studio. -->
-
-        <!-- ── Full-width split link row ── -->
-        <div class="pj pj-f pj-more pj-split">
-          <div class="pj-split-cell">
-            <p class="pj-more-hed">Systems &<br><em>Computation</em></p>
-            <a href="systems.html" class="pj-more-link">
-              All creative tech work
-              <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-            </a>
-          </div>
-          <div class="pj-split-divider"></div>
-          <div class="pj-split-cell">
-            <p class="pj-more-hed">Graphics &<br><em>Motion</em></p>
-            <a href="graphics.html" class="pj-more-link">
-              All design & video work
-              <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-            </a>
-          </div>
-        </div>
-
-      </div>
+      <a href="about.html" class="rd-link rd-link--flush">Full background <span class="rd-ic rd-ic--arrow" aria-hidden="true"></span></a>
     </div>
   </section>
 
-  <!-- ── SECTION 04: ABOUT STRIP ── -->
-  <section id="about-strip" class="section-sep">
-    <div class="about-l">
-      <div class="eyebrow-row">
-        <span class="eyebrow-mark">นักเทคโนโลยี</span>
-        <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-        <span class="eyebrow-label">The practitioner</span>
-      </div>
-      <h2 class="about-hed">A technologist<br>trained first<br>as a <em>fine artist</em></h2>
-      <div class="about-body">
-        <p>I'm Bam — a London-based Creative Technologist whose practice sits at the intersection of real-time computation, embodied interaction, and visual craft.</p>
-        <p>My research into octopus neurology and decentralised nervous systems shapes both the H.A.N.D. thesis and the Multi-Minded Shape — systems that think with their periphery, not their centre.</p>
-        <p>M.Sc. Creative Computing, UAL (Distinction, 2025). B.A. Fine & Applied Arts, Chulalongkorn University (2nd Class Honours, 2019).</p>
-      </div>
-      <a href="about.html" class="about-cta">
-        Full background
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-      </a>
-    </div>
-    <div class="about-r">
-      <div class="stats-grid reveal">
-        <div class="stat-card"><div class="stat-n">12<sup>+</sup></div><div class="stat-l">Projects shipped<br>on-site</div></div>
-        <div class="stat-card"><div class="stat-n">6<sup>+</sup></div><div class="stat-l">Years across<br>design & code</div></div>
-        <div class="stat-card"><div class="stat-n">2</div><div class="stat-l">Degrees across<br>arts & computing</div></div>
-        <div class="stat-card"><div class="stat-n">∞</div><div class="stat-l">Noise functions<br>tuned by hand</div></div>
-      </div>
-      <div class="avail reveal">
-        <div class="avail-top"><div class="avail-dot"></div>Available now</div>
-        <div class="avail-body">Open to studio collaborations, residencies, and full-time creative technologist roles.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── SECTION 05: CAPABILITIES ── -->
-  <section id="capabilities" class="section-sep">
-    <div class="section-inner">
-      <div class="cap-header reveal">
-        <div class="eyebrow-row">
-          <span class="eyebrow-mark">ความสามารถ</span>
-          <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-          <span class="eyebrow-label">Capabilities</span>
-        </div>
-        <h2 class="cap-title">Tools, techniques,<br><em>ways of thinking</em></h2>
-      </div>
-      <div class="cap-grid reveal">
-        <div class="cap-cell"><span class="cap-n">01</span><p class="cap-name">Real-Time Systems</p><p class="cap-desc">Live generative visuals, interactive installations, and data-driven experiences. From concept through on-site execution.</p><div class="cap-tools"><span class="cap-tool">TouchDesigner</span><span class="cap-tool">Python</span><span class="cap-tool">Unreal</span><span class="cap-tool">p5.js</span></div></div>
-        <div class="cap-cell"><span class="cap-n">02</span><p class="cap-name">Experimental AI</p><p class="cap-desc">Generative AI workflows beyond prompting — CNNs, 3D autoencoders, ComfyUI pipelines that produce genuinely novel forms.</p><div class="cap-tools"><span class="cap-tool">ComfyUI</span><span class="cap-tool">Stable Diffusion</span><span class="cap-tool">CNN</span><span class="cap-tool">Python APIs</span></div></div>
-        <div class="cap-cell"><span class="cap-n">03</span><p class="cap-name">3D & Simulation</p><p class="cap-desc">Procedural geometry, fluid physics, and motion graphics that make abstract data feel physically present.</p><div class="cap-tools"><span class="cap-tool">Houdini</span><span class="cap-tool">Blender</span><span class="cap-tool">After Effects</span></div></div>
-        <div class="cap-cell"><span class="cap-n">04</span><p class="cap-name">Visual Systems</p><p class="cap-desc">Brand identities, design systems, and typographic frameworks built with engineering rigour and fine-arts sensibility.</p><div class="cap-tools"><span class="cap-tool">Figma</span><span class="cap-tool">Illustrator</span><span class="cap-tool">Photoshop</span></div></div>
-        <div class="cap-cell"><span class="cap-n">05</span><p class="cap-name">Physical Computing</p><p class="cap-desc">Silicone fabrication, robotics, and hardware that blurs the boundary between digital and tactile. Embodied AI is not a metaphor.</p><div class="cap-tools"><span class="cap-tool">Arduino</span><span class="cap-tool">Silicone fabrication</span><span class="cap-tool">Pneumatics</span></div></div>
-        <div class="cap-cell"><span class="cap-n">06</span><p class="cap-name">Web & Interaction</p><p class="cap-desc">Responsive interfaces from wireframe to live site, biased toward experiences that surprise.</p><div class="cap-tools"><span class="cap-tool">HTML/CSS</span><span class="cap-tool">JavaScript</span><span class="cap-tool">WordPress</span></div></div>
-      </div>
+  <!-- ── 05 CAPABILITIES (same group as About, no eyebrow) ── -->
+  <section id="capabilities" class="block">
+    <h2 class="rd-h2 cap-title reveal bg-sensitive"><span class="ln">Tools, techniques,</span><span class="ln accent">ways of thinking</span></h2>
+    <div class="cap-grid reveal">
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">01</span><h3 class="cap-name">Real-Time &amp;<br>Interactive Systems</h3></div>
+        <p class="cap-desc">Crafting immersive, data-driven visual experiences and live generative installations from concept to on-site execution.</p>
+        <div class="cap-tools"><span class="cap-tool">TouchDesigner</span><span class="cap-tool">Houdini</span><span class="cap-tool">p5.js</span></div>
+      </article>
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">02</span><h3 class="cap-name">AI Development &amp;<br>Generative Workflows</h3></div>
+        <p class="cap-desc">Bridging cutting-edge AI with front-end execution through custom API pipelines, generative model fine-tuning, and prompt-driven prototyping.</p>
+        <div class="cap-tools"><span class="cap-tool">ComfyUI</span><span class="cap-tool">Stable Diffusion</span><span class="cap-tool">LoRA</span><span class="cap-tool">Claude Code</span></div>
+      </article>
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">03</span><h3 class="cap-name">UX/UI &amp;<br>Motion Design</h3></div>
+        <p class="cap-desc">Translating complex systems into intuitive user journeys, polished digital interfaces, and dynamic motion graphics.</p>
+        <div class="cap-tools"><span class="cap-tool">Figma</span><span class="cap-tool">After Effects</span><span class="cap-tool">Illustrator</span><span class="cap-tool">Photoshop</span></div>
+      </article>
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">04</span><h3 class="cap-name">Creative Coding &amp;<br>Front-End Logic</h3></div>
+        <p class="cap-desc">Bringing designs to life through robust web architectures, machine-learning-driven tracking logic, and seamless API integrations.</p>
+        <div class="cap-tools"><span class="cap-tool">JavaScript</span><span class="cap-tool">p5.js</span><span class="cap-tool">HTML/CSS</span><span class="cap-tool">Python</span><span class="cap-tool">C++</span></div>
+      </article>
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">05</span><h3 class="cap-name">Physical Computing &amp;<br>Soft Robotics</h3></div>
+        <p class="cap-desc">Blurring the boundary between digital and tactile through embodied AI, hardware integration, and organic silicone fabrication.</p>
+        <div class="cap-tools"><span class="cap-tool">Soft Robotics</span><span class="cap-tool">Arduino</span><span class="cap-tool">Soldering</span><span class="cap-tool">Circuitry</span></div>
+      </article>
+      <article class="cap-cell">
+        <div class="cap-head"><span class="cap-n">06</span><h3 class="cap-name">3D Modeling &amp;<br>Rapid Prototyping</h3></div>
+        <p class="cap-desc">Crafting procedural simulations and 3D assets to transform abstract concepts into tangible hardware prototypes and virtual elements.</p>
+        <div class="cap-tools"><span class="cap-tool">Blender</span><span class="cap-tool">Fusion 360</span><span class="cap-tool">3D Printing</span></div>
+      </article>
     </div>
   </section>
 
-  <!-- ── SECTION 06: CONTACT ── -->
-  <section id="contact" class="section-sep">
-    <div class="section-inner contact-inner">
-      <div>
-        <div class="eyebrow-row">
-          <span class="eyebrow-mark">ติดต่อ</span>
-          <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-          <span class="eyebrow-label">Begin a correspondence</span>
-        </div>
-        <h2 class="contact-hed">Start a<br><em>conversation</em></h2>
-        <p class="contact-sub">Whether you have a brief, a half-formed idea, or just want to talk about decentralised nervous systems — I'm interested.</p>
-        <div class="social-list reveal">
-          <a href="mailto:n.watcharawittayakul@icloud.com" class="social-item">
-            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            n.watcharawittayakul@icloud.com
-          </a>
-          <a href="https://www.linkedin.com/in/natcha-watcharawittayakul" target="_blank" class="social-item">
-            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-            linkedin.com/in/natcha-watcharawittayakul
-          </a>
-          <a href="https://www.behance.net/zombam" target="_blank" class="social-item">
-            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/></svg>
-            behance.net/zombam
-          </a>
-          <a href="https://www.instagram.com/fluxyrium/" target="_blank" class="social-item">
-            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            @fluxyrium
-          </a>
-        </div>
+  <!-- ── 06 CONTACT ── -->
+  <section id="contact" class="block">
+    <div class="contact-inner">
+      <div class="contact-l reveal bg-sensitive">
+        <div class="rd-eyebrow"><span class="rd-eyebrow-th">ติดต่อ</span><span>/</span><span>Contact</span></div>
+        <h2 class="contact-h">Start a conversation</h2>
+        <ul class="social-list">
+          <li><a class="social-item" href="mailto:n.watcharawittayakul@icloud.com"><span class="rd-ic rd-ic--mail" aria-hidden="true"></span>n.watcharawittayakul@icloud.com</a></li>
+          <li><a class="social-item" href="https://www.linkedin.com/in/natcha-watcharawittayakul" target="_blank" rel="noopener"><span class="rd-ic rd-ic--linkedin" aria-hidden="true"></span>linkedin.com/in/natcha-watcharawittayakul</a></li>
+          <li><a class="social-item" href="https://www.behance.net/zombam" target="_blank" rel="noopener"><span class="rd-ic rd-ic--behance" aria-hidden="true"></span>behance.net/zombam</a></li>
+          <li><a class="social-item" href="https://www.instagram.com/fluxyrium/" target="_blank" rel="noopener"><span class="rd-ic rd-ic--instagram" aria-hidden="true"></span>@fluxyrium</a></li>
+        </ul>
       </div>
-      <div>
-        <form class="form-wrap reveal" onsubmit="handleForm(event)">
-          <div class="f-row">
-            <div class="f-field"><label class="f-lbl" for="fn">Name</label><input type="text" id="fn" placeholder="Your name" required></div>
-            <div class="f-field"><label class="f-lbl" for="fe">Email</label><input type="email" id="fe" placeholder="your@email.com" required></div>
-          </div>
-          <div class="f-field full"><label class="f-lbl" for="ft">Enquiry type</label>
-            <select id="ft"><option value="">Select…</option><option>Studio / Collaboration</option><option>Commission</option><option>Full-time role</option><option>Residency / Artist talk</option><option>Something else</option></select>
-          </div>
-          <div class="f-field full"><label class="f-lbl" for="fm">Message</label>
-            <textarea id="fm" placeholder="Tell me what excites you about the project." required></textarea>
-          </div>
-          <button type="submit" class="f-submit" id="fsub">
-            Send message
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-          </button>
-        </form>
-      </div>
+      <form class="form-wrap reveal" id="contact-form" novalidate>
+        <div class="f-row">
+          <div class="f-field"><label class="f-lbl" for="fn">Name</label><input type="text" id="fn" name="name" placeholder="Your name" autocomplete="name" required></div>
+          <div class="f-field"><label class="f-lbl" for="fe">Email</label><input type="email" id="fe" name="email" placeholder="your@email.com" autocomplete="email" required></div>
+        </div>
+        <div class="f-field"><label class="f-lbl" for="fm">Message</label><textarea id="fm" name="message" placeholder="Hello....." required></textarea></div>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="rd-link rd-link--light" id="fsub"><span id="fsub-label">Send message</span> <span class="rd-ic rd-ic--send" aria-hidden="true"></span></button>
+        <p class="f-status" id="f-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
 </div><!-- /page -->
 
-<!-- ── FOOTER ── -->
 <footer class="footer">
   <span>© 2025 Natcha Watcharawittayakul · London</span>
   <div class="footer-links">
-    <a href="systems.html" class="footer-link">Systems</a>
-    <a href="graphics.html" class="footer-link">Graphics</a>
-    <a href="about.html" class="footer-link">About</a>
+    <a href="systems.html">Systems</a>
+    <a href="graphics.html">Graphics</a>
+    <a href="about.html">About</a>
   </div>
   <span>Interaction · Data · Nature · Code</span>
 </footer>
@@ -910,422 +533,294 @@ a { text-decoration: none; color: inherit; }
      ║  SCRIPTS                                                      ║
      ╚═══════════════════════════════════════════════════════════════╝ -->
 
-<!-- ── A. AURORA BACKGROUND ── -->
+<!-- ── 0. LAYOUT CACHE ── section positions are measured only when the page resizes
+     (window resize / content loading in), so the scroll + animation scripts below
+     never force the browser to recalculate layout while you scroll. -->
 <script>
 (function() {
-  'use strict';
-
-  const canvas = document.getElementById('aurora');
-  const ctx    = canvas.getContext('2d');
-
-  // ── Read CSS tokens ───────────────────────────────────────────
-  const S = getComputedStyle(document.documentElement);
-  const t = name => parseFloat(S.getPropertyValue(name)) || 0;
-
-  // Start palette (top, scroll=0)
-  const GRS=t('--aur-ground-start-r'),GGS=t('--aur-ground-start-g'),GBS=t('--aur-ground-start-b');
-  const CRS=t('--aur-cursor-start-r'),CGS=t('--aur-cursor-start-g'),CBS=t('--aur-cursor-start-b');
-  const ARS=t('--aur-band-start-r'),  AGS=t('--aur-band-start-g'),  ABS=t('--aur-band-start-b');
-  const ORS=t('--aur-overlap-start-r'),OGS=t('--aur-overlap-start-g'),OBS=t('--aur-overlap-start-b');
-
-  // End palette (bottom, scroll=1)
-  const GRE=t('--aur-ground-end-r'),GGE=t('--aur-ground-end-g'),GBE=t('--aur-ground-end-b');
-  const CRE=t('--aur-cursor-end-r'),CGE=t('--aur-cursor-end-g'),CBE=t('--aur-cursor-end-b');
-  const ARE=t('--aur-band-end-r'),  AGE=t('--aur-band-end-g'),  ABE=t('--aur-band-end-b');
-  const ORE=t('--aur-overlap-end-r'),OGE=t('--aur-overlap-end-g'),OBE=t('--aur-overlap-end-b');
-
-  const CURSOR_R = t('--aur-cursor-radius') || 180;
-  const BAND_W   = t('--aur-band-width')    || 120;
-  const SPEED    = t('--aur-speed')          || 8;
-  const OVERLAP  = t('--aur-overlap-blend')  || 1.4;
-  const NOISE_MX = t('--aur-noise-mix')      || 0.225;
-  const SCALE    = 4; // render at 1/4 resolution then upscale
-
-  // ── Perlin noise ──────────────────────────────────────────────
-  const P = new Uint8Array(512);
-  for (let i=0;i<256;i++) P[i]=P[i+256]=i;
-  for (let i=255;i>0;i--) { const j=Math.random()*(i+1)|0; [P[i],P[j]]=[P[j],P[i]]; }
-  const fade = t2 => t2*t2*t2*(t2*(t2*6-15)+10);
-  const lerp = (a,b,t2) => a+t2*(b-a);
-  const grad = (h,x,y) => { h&=3; return((h&1)?-x:x)+((h&2)?-y:y); };
-  function pnoise(x,y) {
-    const xi=Math.floor(x)&255, yi=Math.floor(y)&255;
-    const xf=x-Math.floor(x),  yf=y-Math.floor(y);
-    const u=fade(xf), v=fade(yf);
-    return lerp(lerp(grad(P[P[xi]+yi],xf,yf),grad(P[P[xi+1]+yi],xf-1,yf),u),
-                lerp(grad(P[P[xi]+yi+1],xf,yf-1),grad(P[P[xi+1]+yi+1],xf-1,yf-1),u),v);
+  const els = ['hero','wip','featured','about-strip','capabilities','contact'].map(id => document.getElementById(id));
+  const L = window.__layout = { heroH: 0, contactTop: 0, maxY: 1, tops: [] };
+  function measure() {
+    const y = window.scrollY;
+    L.heroH = els[0].offsetHeight;
+    L.tops = els.map(e => e.getBoundingClientRect().top + y);
+    L.contactTop = L.tops[5];
+    L.maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   }
-  function fbm(x,y,time,oct) {
-    let v=0,a=1,f=1,m=0;
-    for(let i=0;i<oct;i++){v+=pnoise(x*f+time*.3,y*f+time*.2)*a;m+=a;a*=.5;f*=2.1;}
-    return v/m;
-  }
-  const ss = (e0,e1,x) => { const k=Math.max(0,Math.min((x-e0)/(e1-e0),1)); return k*k*(3-2*k); };
-  const cl = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
-  const lp  = (a,b,t2) => a+t2*(b-a);
+  // where are we on the journey? p1: hero → pale blue, p2: → black (uses cached layout only)
+  const ss = (e0, e1, x) => { const k = Math.max(0, Math.min((x - e0) / (e1 - e0), 1)); return k * k * (3 - 2 * k); };
+  window.__journey = { targets() {
+    const y = window.scrollY, vh = window.innerHeight;
+    const blackAt = Math.min(L.contactTop - vh * 0.6, L.maxY);     // black is complete by the last scroll, whatever the screen height
+    return [ ss(L.heroH * 0.10, L.heroH * 0.85, y), ss(blackAt - vh * 0.55, blackAt, y) ];
+  } };
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.querySelector('.page'));
+})();
+</script>
 
-  // ── State ─────────────────────────────────────────────────────
-  let W, H, frame = 0;
-  let rawMx, rawMy, mx, my;
-  let scroll = 0; // 0..1
+<!-- ── A. BACKGROUND: shifting opal sheen + microbial organisms ──
+     WebGL2, drawn into #aurora. js/shaders/lab.js is the rendering engine
+     (mouse/scroll tracking, the shared palette, GL helpers); background.js
+     is the gradient; microbial-core.js + bokeh-core.js are the organism/
+     connecting-line layer on top (its text-safety respects .bg-sensitive
+     elements). Loaded in that dependency order. -->
+<script>
+(function() {
+  const load = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = r; document.body.appendChild(s); });
+  load('js/shaders/lab.js')
+    .then(() => load('js/shaders/microbial-core.js'))
+    .then(() => load('js/shaders/bokeh-core.js'))
+    .then(() => load('js/shaders/background.js'));
+})();
+</script>
 
-  const tmp    = document.createElement('canvas');
-  const tmpCtx = tmp.getContext('2d');
+<!-- ── B. CHROME: nav + depth meter + hero frame fade, night theme, zone label, scroll-reveal ──
+     --chrome-o is set only on the 4 elements that use it (setting it on <html> would make the
+     browser re-check every element on the page on every scroll event). -->
+<script>
+(function() {
+  const root    = document.documentElement;
+  const nav     = document.querySelector('.rd-nav');
+  const meter   = document.querySelector('.depth-meter');
+  const fadeEls = [nav, meter, document.querySelector('.corner-ticks'), document.querySelector('.scroll-cue')].filter(Boolean);
+  const zoneEl  = document.getElementById('dm-zone');
+  const depthEl = document.getElementById('dm-depth');
+  const L       = window.__layout;
 
-  function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    mx = rawMx = W / 2;
-    my = rawMy = H / 2;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-  window.addEventListener('mousemove', e => { rawMx = e.clientX; rawMy = e.clientY; });
-  window.addEventListener('scroll', () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    scroll = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-  }, { passive: true });
+  // short section names shown beside the sparkle, like depth zones (same order as __layout.tops)
+  const LABELS = ['Surface', 'In progress', 'Featured', 'About', 'Toolkit', 'Contact'];
 
-  // ── Render ────────────────────────────────────────────────────
-  function render() {
-    frame++;
-    // smooth cursor (gives magnetic-lag feel)
-    mx += (rawMx - mx) * 0.12;
-    my += (rawMy - my) * 0.12;
+  const ss = (a, b, x) => { const k = Math.max(0, Math.min((x - a) / (b - a), 1)); return k * k * (3 - 2 * k); };
 
-    const time = frame * SPEED * 0.0006;
-    const s    = scroll;
+  let lastO = -1, night = false, zone = -1, lastText = '';
 
-    // interpolate both palettes by scroll
-    const GR=lp(GRS,GRE,s), GG=lp(GGS,GGE,s), GB=lp(GBS,GBE,s);
-    const CR=lp(CRS,CRE,s), CG=lp(CGS,CGE,s), CB=lp(CBS,CBE,s);
-    const AR=lp(ARS,ARE,s), AG=lp(AGS,AGE,s), AB=lp(ABS,ABE,s);
-    const OR=lp(ORS,ORE,s), OG=lp(OGS,OGE,s), OB=lp(OBS,OBE,s);
+  function onScroll() {
+    const y = window.scrollY, vh = window.innerHeight;
 
-    const sw = Math.ceil(W/SCALE), sh = Math.ceil(H/SCALE);
-    if (tmp.width!==sw||tmp.height!==sh) { tmp.width=sw; tmp.height=sh; }
-    const img = tmpCtx.createImageData(sw, sh);
-
-    for (let py=0; py<sh; py++) {
-      for (let px=0; px<sw; px++) {
-        const wx = px*SCALE + SCALE*.5;
-        const wy = py*SCALE + SCALE*.5;
-
-        // cursor light + swell
-        const cd   = Math.sqrt((wx-mx)**2 + (wy-my)**2);
-        const swell = ss(CURSOR_R*.55, 0, cd);
-        let cLight  = cl(ss(CURSOR_R, 0, cd) + swell*swell*.5, 0, 1);
-
-        // aurora band with magnetic pull toward cursor
-        let auroraX = fbm(wy*.004, time*.5, time, 3) * W*.75 + W*.5;
-        const rowDist    = Math.abs(wy - my);
-        const magPull    = ss(CURSOR_R*1.6, 0, rowDist) * ss(CURSOR_R*2.2, 0, Math.abs(auroraX-mx));
-        auroraX         += (mx - auroraX) * magPull * 0.35;
-
-        const auroraDist = Math.abs(wx - auroraX);
-        const base       = 0.35 + s * 0.65;
-        let aLight       = ss(BAND_W, 0, auroraDist) * base;
-        const aBoost     = ss(BAND_W*(1+magPull*.8), 0, auroraDist) * base;
-        aLight = Math.max(aLight, aBoost*(0.4+magPull*.6));
-
-        // noise
-        const n     = NOISE_MX>0 ? fbm(wx*.009, wy*.009, time, 2)*NOISE_MX : 0;
-        const grain = NOISE_MX>0 ? fbm(wx*.025, wy*.025, time*1.4, 2)*NOISE_MX*40 : 0;
-
-        const cl2 = cl(cLight + n, 0, 1);
-        const al  = cl(aLight  + n*.5, 0, 1);
-        const ov  = cl2 * al * OVERLAP;
-
-        const i = (py*sw+px)*4;
-        img.data[i]   = cl(GR+grain+Math.round((CR-GR)*cl2+(AR-GR)*al+(OR-GR)*ov), 0, 255);
-        img.data[i+1] = cl(GG+grain+Math.round((CG-GG)*cl2+(AG-GG)*al+(OG-GG)*ov), 0, 255);
-        img.data[i+2] = cl(GB+grain+Math.round((CB-GB)*cl2+(AB-GB)*al+(OB-GB)*ov), 0, 255);
-        img.data[i+3] = 255;
-      }
+    // nav + meter + hero frame: cross-fade as you leave the very top
+    const o = ss(24, vh * 0.38, y);
+    if (o !== lastO) {
+      lastO = o;
+      const v = o.toFixed(3);
+      fadeEls.forEach(e => e.style.setProperty('--chrome-o', v));
+      nav.classList.toggle('is-hidden', o < 0.05);
     }
-    tmpCtx.putImageData(img, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(tmp, 0, 0, W, H);
 
-    requestAnimationFrame(render);
+    // dark theme once the page has (nearly) faded to black — same value the canvas uses
+    const n = window.__journey.targets()[1] > 0.45;
+    if (n !== night) { night = n; root.classList.toggle('is-night', n); }
+
+    // which zone is the upper-middle of the screen in?
+    let idx = 0;
+    for (let i = 0; i < L.tops.length; i++) if (L.tops[i] - y <= vh * 0.4) idx = i;
+    if (idx !== zone) {
+      zone = idx;
+      zoneEl.textContent = LABELS[idx];
+      zoneEl.classList.remove('swap'); void zoneEl.offsetWidth; zoneEl.classList.add('swap');
+    }
+
+    // sparkle sits exactly at scroll progress (no easing)
+    const depth = Math.min(Math.max(y, 0), L.maxY);
+    meter.style.setProperty('--p', (depth / L.maxY).toFixed(4));
+    const text = `Zone ${String(idx + 1).padStart(2, '0')} · ${Math.round(depth)} px`;
+    if (text !== lastText) { depthEl.textContent = text; lastText = text; }
   }
 
-  ctx.fillStyle = `rgb(${GRS},${GGS},${GBS})`;
-  ctx.fillRect(0, 0, W, H);
-  render();
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  // scroll-reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 })();
 </script>
 
-<!-- ── B. NAV: logo colour + background track scroll ── -->
+<!-- ── C. CONTENT FROM SANITY: WIP strip + featured project cards ──
+     WIP shows the first 3 items (the design has 3 columns).
+     Featured = systems.featured, graphics.featured, then every project
+     with featuredHome on — trimmed to an even number so the 2-column
+     grid never ends on a lonely card. Curate both in the Sanity Studio. -->
 <script>
 (function() {
-  const fill    = document.getElementById('progress-fill');
+  const esc = ProjectCard.esc;
 
-  function updateNav() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const s   = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-
-    // progress bar
-    if (fill) fill.style.width = (s * 100) + '%';
-
-    // active nav link: highlight link whose section is in view
-    const sections = ['hero','wip','featured','about-strip','capabilities','contact'];
-    let current = 'hero';
-    sections.forEach(id => {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = id;
-    });
-    document.querySelectorAll('.nav-link').forEach(link => {
-      const href = link.getAttribute('href');
-      link.classList.toggle('active', href === '#' + current || href === '#' + current);
-    });
+  // ── WIP (its own card type, not a .pj — stays local to this page) ──
+  function wipCard(it) {
+    let media = '';
+    if (it.src) {
+      media = it.type === 'video'
+        ? `<video src="${esc(it.src)}" poster="${esc(it.thumb || '')}" autoplay loop muted playsinline></video>`
+        : `<img src="${esc(it.src)}" alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+    }
+    return `<article class="wip-card">
+      <div class="wip-media${it.src ? ' has-media' : ''}">${media}</div>
+      <div class="wip-meta"><p class="wip-desc">${esc(it.caption)}</p><p class="wip-date">${esc(it.date)}</p></div>
+    </article>`;
   }
 
-  updateNav();
-  window.addEventListener('scroll', updateNav, { passive: true });
-
-  // ── scroll-reveal: animate elements into view ──
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        revealObserver.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-})();
-</script>
-
-<!-- ── C. WIP FEED ── -->
-<script>
-(function() {
   PORTFOLIO_DATA.fetchPortfolio()
     .then(data => {
-      const items = data.wip || [];
-      const upEl = document.getElementById('wip-updated');
-      if (upEl) upEl.textContent = items.length ? `${items.length} items` : '';
+      // WIP
+      const wipGrid = document.getElementById('wip-grid');
+      const items = (data.wip || []).slice(0, 3);
+      wipGrid.innerHTML = items.length ? items.map(wipCard).join('') : '<p class="empty-note">New work in progress is on its way.</p>';
 
-      const grid = document.getElementById('wip-grid');
-      if (!grid) return;
+      // Featured — cards themselves come from the shared ProjectCard module
+      // (see js/project-card.js), same as systems.html's project grid.
+      const seen = new Set(), list = [];
+      const add = p => { if (p && p.visible !== false && !seen.has(p.id)) { seen.add(p.id); list.push(p); } };
+      add(data.systems && data.systems.featured);
+      add(data.graphics && data.graphics.featured);
+      ['systems', 'graphics'].forEach(k => (data[k] && data[k].groups || []).forEach(g =>
+        (g.projects || []).forEach(p => { if (p && p.featuredHome) add(p); })));
+      if (list.length % 2) list.pop();
 
-      items.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'wip-card glass';
-
-        let media = '';
-        if (item.type === 'video') {
-          media = `<div class="wip-media"><video src="${item.src}" poster="${item.thumb||''}" autoplay loop muted playsinline></video></div>`;
-        } else {
-          media = `<div class="wip-media"><img src="${item.src}" alt="${item.caption||''}" onerror="this.parentElement.innerHTML='<div class=\\'wip-media-ph\\'><svg viewBox=\\'0 0 24 24\\'><rect x=\\'3\\' y=\\'3\\' width=\\'18\\' height=\\'14\\' rx=\\'1\\'/></svg><span>Add media</span></div>'"></div>`;
-        }
-
-        card.innerHTML = `${media}
-          <div class="wip-info">
-            <div class="wip-meta">
-              <span class="wip-tag">${item.tag||''}</span>
-              <span class="wip-date">${item.date||''}</span>
-            </div>
-            <div class="wip-caption">${item.caption||''}</div>
-          </div>`;
-        grid.appendChild(card);
-      });
+      const grid = document.getElementById('proj-grid');
+      grid.innerHTML = list.length ? list.map(ProjectCard.cardHTML).join('') : '<p class="empty-note">Projects are on their way.</p>';
+      ProjectCard.wireMedia(grid);
     })
-    .catch(() => {
-      // fallback placeholders when Sanity is unreachable
-      const grid = document.getElementById('wip-grid');
-      const upEl = document.getElementById('wip-updated');
-      if (upEl) upEl.textContent = 'Add WIP items in the Sanity Studio';
-      if (!grid) return;
-      grid.innerHTML = [1,2,3,4].map(n => `
-        <div class="wip-card glass">
-          <div class="wip-media"><div class="wip-media-ph">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="1"/></svg>
-            <span>wip-0${n}</span>
-          </div></div>
-          <div class="wip-info">
-            <div class="wip-meta"><span class="wip-tag">Tag</span><span class="wip-date">Date</span></div>
-            <div class="wip-caption">Caption from Sanity</div>
-          </div>
-        </div>`).join('');
+    .catch(err => {
+      console.warn('Could not reach Sanity — homepage cards left empty.', err);
+      ['wip-grid', 'proj-grid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<p class="empty-note">Content could not be loaded right now — please refresh.</p>';
+      });
     });
 })();
 </script>
 
-<!-- ── D. CUSTOM CURSOR ── -->
+<!-- ── D. CUSTOM CURSOR: sparkle + ring. The sparkle spins over any link/button. ── -->
 <script>
 (function() {
   const dot  = document.querySelector('.cur-dot');
   const ring = document.querySelector('.cur-ring');
   const lbl  = document.querySelector('.cur-label');
-  let rx=0, ry=0, cx=0, cy=0;
+  if (!dot || !ring) return;
+  let rx = 0, ry = 0, cx = 0, cy = 0, easing = false;
 
   document.addEventListener('mousemove', e => {
     cx = e.clientX; cy = e.clientY;
-    dot.style.left = cx+'px'; dot.style.top = cy+'px';
-    if (lbl) { lbl.style.left = cx+'px'; lbl.style.top = cy+'px'; }
-  });
+    const pos = cx + 'px ' + cy + 'px';
+    dot.style.translate = pos;
+    if (lbl) lbl.style.translate = pos;
+    easing = true;
+  }, { passive: true });
 
-  (function loop() {
-    rx += (cx-rx) * .1; ry += (cy-ry) * .1;
-    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  (function loop() {                       // the ring trails behind; only does work while it's still catching up
+    if (easing) {
+      rx += (cx - rx) * .1; ry += (cy - ry) * .1;
+      ring.style.translate = rx + 'px ' + ry + 'px';
+      if (Math.abs(cx - rx) < .05 && Math.abs(cy - ry) < .05) easing = false;
+    }
     requestAnimationFrame(loop);
   })();
 
-  // .pj hover-enlarge is wired in the homepage projects loader below
-  // instead of here, since those cards don't exist yet at this point
-  // — they're rendered later, after the Sanity fetch resolves.
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      ring.style.width='40px'; ring.style.height='40px';
-      ring.style.borderColor='rgba(120,130,255,0.5)';
-    });
-    el.addEventListener('mouseleave', () => {
-      ring.style.width='30px'; ring.style.height='30px';
-      ring.style.borderColor='rgba(120,130,255,0.35)';
-      if (lbl) lbl.classList.remove('show');
+  // delegated, so project cards that arrive later from Sanity work too
+  const onLink = el => !!(el && el.closest && el.closest('a[href], button'));
+  document.addEventListener('mouseover', e => { if (onLink(e.target)) { ring.classList.add('big'); dot.classList.add('spin'); } });
+  document.addEventListener('mouseout',  e => { if (onLink(e.target) && !onLink(e.relatedTarget)) { ring.classList.remove('big'); dot.classList.remove('spin'); } });
+})();
+</script>
+
+<!-- ── E. CONTACT FORM ──
+     Sends real email through Web3Forms (free, works on a static GitHub Pages site).
+     SETUP (2 minutes): go to https://web3forms.com, enter n.watcharawittayakul@icloud.com,
+     they email you an "access key", and paste it into WEB3FORMS_KEY below.
+     The key is meant to be public, so it is safe to commit. Until it is set, the
+     button falls back to opening the visitor's email app with the message pre-filled. -->
+<script>
+(function() {
+  const WEB3FORMS_KEY = '';                                  // ← paste your access key here
+  const TO_EMAIL = 'n.watcharawittayakul@icloud.com';
+
+  const form   = document.getElementById('contact-form');
+  const btn    = document.getElementById('fsub');
+  const label  = document.getElementById('fsub-label');
+  const status = document.getElementById('f-status');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (form.botcheck.checked) return;                       // honeypot: bots tick this, people can't see it
+    if (!form.reportValidity()) return;
+
+    const name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+    const subject = `Portfolio enquiry from ${name}`;
+
+    if (!WEB3FORMS_KEY) {                                    // no key yet → open the visitor's mail app instead
+      window.location.href = `mailto:${TO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message + '\n\n— ' + name + ' (' + email + ')')}`;
+      status.textContent = 'Opening your email app…';
+      return;
+    }
+
+    btn.disabled = true; label.textContent = 'Sending…'; status.textContent = '';
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject, from_name: 'Portfolio contact form', name, email, message })
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message || 'Send failed');
+      form.reset();
+      label.textContent = 'Sent';
+      status.textContent = 'Thank you — your message is on its way. I will reply soon.';
+    } catch (err) {
+      btn.disabled = false; label.textContent = 'Send message';
+      status.textContent = `Sorry, that did not send. Please email ${TO_EMAIL} directly.`;
+    }
+  });
+})();
+</script>
+
+<!-- ── G. CAPABILITY BOXES: a soft light follows the cursor inside the box you hover ── -->
+<script>
+(function() {
+  document.querySelectorAll('.cap-cell').forEach(cell => {
+    cell.addEventListener('mousemove', e => {
+      const r = cell.getBoundingClientRect();
+      cell.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      cell.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
   });
 })();
 </script>
 
-<!-- ── E. CONTACT FORM ── -->
-<script>
-function handleForm(e) {
-  e.preventDefault();
-  const btn = document.getElementById('fsub');
-  btn.textContent = 'Sent ✓';
-  btn.style.background = 'rgba(120,130,255,1)';
-  btn.disabled = true;
-}
-</script>
-
-<!-- ── F. OCEAN FLOAT: mouse-proximity glow ── -->
+<!-- ── F. OCEAN FLOAT: soft glow on cards as the cursor gets near ── -->
 <script>
 (function() {
-  // Brightens a soft blue glow (--water-glow, 0–1) on role pills, project
-  // cards and WIP thumbnails as the cursor nears them — re-queried each
-  // frame since WIP cards render asynchronously after the Sanity fetch.
-  // Kept separate from the ambient bob animation (CSS, section 12)
-  // which is the only part gated on prefers-reduced-motion — this glow is
-  // a colour change, not movement, so it stays on for everyone.
-  const RADIUS = 220; // px — distance at which the glow starts to appear
+  const RADIUS = 220; // px
+  const root = document.documentElement;
   let mouseX = -9999, mouseY = -9999, scheduled = false;
 
   function update() {
     scheduled = false;
-    document.querySelectorAll('.hero-role, .pj:not(.pj-more), .wip-card').forEach(el => {
-      const r = el.getBoundingClientRect();
-      const dx = mouseX - (r.left + r.width / 2);
-      const dy = mouseY - (r.top + r.height / 2);
-      const glow = Math.max(0, 1 - Math.hypot(dx, dy) / RADIUS);
-      el.style.setProperty('--water-glow', glow.toFixed(2));
+    if (root.classList.contains('is-night')) return;            // nothing to glow on the black contact section
+    const els = document.querySelectorAll('.pj, .wip-card');
+    const vh = window.innerHeight;
+    const rects = Array.from(els, el => el.getBoundingClientRect());   // read all first…
+    els.forEach((el, i) => {                                            // …then write, and only when it changed
+      const r = rects[i];
+      let glow = 0;
+      if (r.bottom > -RADIUS && r.top < vh + RADIUS) {
+        glow = Math.max(0, 1 - Math.hypot(mouseX - (r.left + r.width / 2), mouseY - (r.top + r.height / 2)) / RADIUS);
+      }
+      const v = glow.toFixed(2);
+      if (el._glow !== v) { el._glow = v; el.style.setProperty('--water-glow', v); }
     });
   }
-
   window.addEventListener('mousemove', e => {
     mouseX = e.clientX; mouseY = e.clientY;
     if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
   }, { passive: true });
-
   document.addEventListener('mouseleave', () => {
-    document.querySelectorAll('.hero-role, .pj:not(.pj-more), .wip-card').forEach(el => el.style.setProperty('--water-glow', 0));
+    document.querySelectorAll('.pj, .wip-card').forEach(el => { el._glow = '0.00'; el.style.setProperty('--water-glow', 0); });
   });
-})();
-</script>
-
-<!-- ── G. HOMEPAGE PROJECTS: systems.featured (as the big hero card) +
-     graphics.featured + any project with featuredHome:true from either
-     portfolio's groups. Curate what shows here by toggling featuredHome
-     per project in the Sanity Studio — no page code to touch. ── -->
-<script>
-(function() {
-  const PH = `<div class="pj-media-ph">
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="1"/>
-      <path d="M3 17l4-4 3 3 4-5 7 6"/></svg>
-    <span>Add media</span>
-  </div>`;
-
-  // Hero video/gif plays on hover (wired in wireCards below), not on load —
-  // autoplay is reserved for a single large spotlight, not these previews.
-  function mediaEl(p) {
-    if (!p.src) return `<div class="pj-media">${PH}</div>`;
-    if (p.srcType === 'video') {
-      return `<div class="pj-media"><video src="${p.src}" muted loop playsinline preload="metadata"></video></div>`;
-    }
-    if (p.srcType === 'gif') {
-      const poster = p.poster || p.src;
-      return `<div class="pj-media"><img src="${poster}" data-gif="${p.src}" data-poster="${poster}" alt="${p.title}" onerror="this.parentElement.innerHTML='${PH.replace(/"/g,"'")}'"></div>`;
-    }
-    return `<div class="pj-media"><img src="${p.src}" alt="${p.title}" onerror="this.parentElement.innerHTML='${PH.replace(/"/g,"'")}'"></div>`;
-  }
-
-  function cardHTML(p, isHero) {
-    const link = p.link || 'index.html';
-    const external = /^https?:\/\//.test(link);
-    return `
-      <a class="pj ${isHero?'pj-a':'pj-b'}" href="${link}" ${external?'target="_blank" rel="noopener"':''}>
-        ${mediaEl(p)}
-        <div class="pj-sep"></div>
-        <div class="pj-info">
-          <div class="pj-meta"><span class="pj-cat">${p.cat||''}</span><span class="pj-year">${p.year||''}</span></div>
-          <div class="pj-title">${p.title}</div>
-          ${p.latin?`<div class="pj-latin">${p.latin}</div>`:''}
-          <div class="pj-tags">${(p.tags||[]).map(t=>`<span class="pj-tag">${t}</span>`).join('')}</div>
-        </div>
-        <div class="pj-arrow"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></div>
-      </a>`;
-  }
-
-  // featured entries don't carry `cat`/`tags` the same way group projects do —
-  // adapt them to the same shape cardHTML expects.
-  function fromFeatured(f, catLabel) {
-    if (!f) return null;
-    return { ...f, cat: f.badge || catLabel, tags: (f.tools||[]).slice(0,3) };
-  }
-
-  function wireCards(root) {
-    const ring = document.querySelector('.cur-ring'), lbl = document.querySelector('.cur-label');
-    root.querySelectorAll('.pj[href]').forEach(el => {
-      const v = el.querySelector('video');
-      if (v) {
-        el.addEventListener('mouseenter', () => v.play().catch(()=>{}));
-        el.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
-      }
-      const gifImg = el.querySelector('img[data-gif]');
-      if (gifImg) {
-        el.addEventListener('mouseenter', () => { gifImg.src = gifImg.dataset.gif; });
-        el.addEventListener('mouseleave', () => { gifImg.src = gifImg.dataset.poster; });
-      }
-      el.addEventListener('mouseenter',()=>{if(ring){ring.style.width='46px';ring.style.height='46px';ring.style.borderColor='rgba(120,130,255,0.5)'}if(lbl){lbl.textContent='View';lbl.classList.add('show')}});
-      el.addEventListener('mouseleave',()=>{if(ring){ring.style.width='30px';ring.style.height='30px';ring.style.borderColor='rgba(120,130,255,0.35)'}if(lbl)lbl.classList.remove('show')});
-    });
-  }
-
-  PORTFOLIO_DATA.fetchPortfolio()
-    .then(data => {
-      const grid = document.getElementById('proj-grid');
-      if (!grid) return;
-
-      const hero = fromFeatured(data.systems && data.systems.featured, 'Systems');
-      const spotlight = fromFeatured(data.graphics && data.graphics.featured, 'Graphics');
-      const picks = [];
-      ['systems','graphics'].forEach(key => {
-        (data[key]?.groups||[]).forEach(g => {
-          (g.projects||[]).forEach(p => { if (p.featuredHome && p.visible !== false) picks.push(p); });
-        });
-      });
-
-      const cards = [];
-      if (hero) cards.push(cardHTML(hero, true));
-      picks.forEach(p => cards.push(cardHTML(p, false)));
-      if (spotlight) cards.push(cardHTML(spotlight, false));
-
-      grid.insertAdjacentHTML('afterbegin', cards.join(''));
-      wireCards(grid);
-    })
-    .catch(err => console.warn('Could not reach Sanity — homepage project cards left empty.', err));
 })();
 </script>
 

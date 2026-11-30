@@ -267,6 +267,503 @@
   .aurora-nav .nav-links { display: none; }
 }
 
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  REDESIGN 2026 (from Figma) — index.html first; systems,      ║
+   ║  graphics, about and project pages adopt this later.          ║
+   ║  Everything here is prefixed --rd- / .rd- / .depth-meter so it ║
+   ║  can't collide with the older pages' tokens above.            ║
+   ║                                                               ║
+   ║  Sizes were measured at Figma's 1425px-wide artboard and are   ║
+   ║  written as clamp() so they scale fluidly from phone to large  ║
+   ║  monitor. Headings use Emilea; everything else is IBM Plex     ║
+   ║  Mono. ONE PLACE TO ADJUST: change the tokens below.           ║
+   ╚═══════════════════════════════════════════════════════════════╝ */
+@font-face {
+  font-family: 'Emilea';
+  src: url('../fonts/Emilea.otf') format('opentype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* colour */
+  --rd-blue:     #0000ff;                 /* accent: eyebrows, links, highlighted words  */
+  --rd-blue-rgb: 0, 0, 255;               /* same colour as --rd-blue, as an r,g,b triplet for rgba() (e.g. the cursor ring's border) — keep these two in sync */
+  --rd-blue-on-dark: #4747ff;             /* the same blue, lightened so it stays readable on the black contact section */
+  --rd-ink:      #0e1e1c;                 /* nav / ticks                                 */
+  --rd-black:    #000000;                 /* headings + body                             */
+  --rd-ink-soft: rgba(14,30,28,0.65);     /* dates, roles, muted text                    */
+  --rd-media-ph: #e3ebed;                 /* empty media placeholder                     */
+
+  /* fonts */
+  --font-heading:  'Emilea', 'Cormorant Garamond', Georgia, serif;
+  --font-rd-mono:  'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --font-rd-thai:  'Noto Sans Thai', 'IBM Plex Mono', sans-serif;
+
+  /* type scale (Figma px @1425 → fluid) */
+  --rd-fs-h1:    clamp(72px, 4.95vw + 37.5px, 156px);  /* 108px */
+  --rd-fs-h2:    clamp(36px, 4.7vw + 15px, 110px);     /*  82px */
+  --rd-fs-label: clamp(12.5px, 0.5vw + 10.9px, 23px);   /* 18px (Figma "Subtext") — nav, eyebrows, links, card titles */
+  --rd-fs-body:  clamp(15px, 0.2vw + 15.2px, 22px);    /*  18px — lead body copy   */
+  --rd-fs-small: clamp(14px, 0.15vw + 13.9px, 19px);   /*  16px — card copy        */
+  --rd-fs-tag:   clamp(10.5px, 0.1vw + 10.6px, 14px);  /*  12px — tags, dates      */
+  --rd-track:    0.1056em;                              /* 1.9px @ 18px             */
+  --rd-track-tag: 0.158em;                              /* 1.9px @ 12px             */
+
+  /* spacing (Figma: padding/large 80, padding/medium 24, gap/medium 36, gap/small 14) */
+  /* ▼▼ PAGE PADDING — change these two numbers to adjust the whole page ▼▼
+     --rd-pad-x  = space to the LEFT and RIGHT of the page content (every section, footer, hero text)
+     --rd-pad-lg = space ABOVE and BELOW each section
+     Format: clamp(smallest on phones, fluid value that grows with screen width, largest on huge screens) */
+  --rd-pad-x:    clamp(24px, 7.8vw, 190px);   /* ≈111px at 1425px wide (was 80px) */
+  --rd-pad-lg:   clamp(20px, 5.6vw, 140px);   /*  80px at 1425px wide */
+  /* ▲▲ */
+  --rd-pad-md:   clamp(16px, 1.7vw, 36px);
+  --rd-gap-md:   clamp(20px, 2.5vw, 56px);
+  --rd-gap-sm:   clamp(10px, 1vw, 20px);
+  --rd-gap-grid: clamp(6px, 0.7vw, 14px);               /* the 10px gutter between cards */
+  --rd-inset:    calc(var(--rd-pad-x) / 2);            /* hero text inset — always half of --rd-pad-x, as in the Figma (40 vs 80) */
+  --rd-nav-h:    clamp(54px, 5.7vw, 92px);              /* 81px */
+
+  /* x-centre of the depth meter's line, measured from the right edge of the screen */
+  --dm-cx:       calc(clamp(10px, 1.4vw, 28px) + clamp(20px, 2.7vw, 38px) / 2);
+}
+
+@media (max-width: 700px) { :root { --rd-inset: var(--rd-pad-x); } }   /* on phones the hero text lines up with the sections below it */
+
+/* AURORA — DEPTH VARIANT (redesigned homepage). Add class="aurora-depth"
+   to <html>. Three stops instead of two: HERO (start) → MID (end) →
+   NIGHT. The page script blends START→END as you leave the hero and
+   →NIGHT as you reach the contact section. Change the RGB triplets
+   below to retheme; nothing else to touch. */
+:root.aurora-depth {
+  /* HERO — white, with sky-blue + lilac-pink ribbons (sampled from Figma) */
+  --aur-ground-start-r: 255; --aur-ground-start-g: 255; --aur-ground-start-b: 255; /* #FFFFFF white           */
+  --aur-cursor-start-r: 190; --aur-cursor-start-g: 218; --aur-cursor-start-b: 250; /* #BEDAFA sky (cursor pool) */
+  --aur-band-start-r:   208; --aur-band-start-g:   186; --aur-band-start-b:   233; /* #D0BAE9 lilac-pink      */
+  --aur-overlap-start-r:255; --aur-overlap-start-g: 255; --aur-overlap-start-b:255; /* white: adds nothing extra where cursor + band meet */
+
+  /* MID — pale blue ground (Figma #CFE8FE). Bright cursor spotlight, periwinkle band, lavender-pink where they meet */
+  --aur-ground-end-r: 207; --aur-ground-end-g: 232; --aur-ground-end-b: 254;      /* #CFE8FE pale blue       */
+  --aur-cursor-end-r: 255; --aur-cursor-end-g: 255; --aur-cursor-end-b: 255;      /* #FFFFFF spotlight       */
+  --aur-band-end-r:   160; --aur-band-end-g:   190; --aur-band-end-b:   255;      /* #A0BEFF periwinkle      */
+  --aur-overlap-end-r:205; --aur-overlap-end-g:180; --aur-overlap-end-b:250;      /* #CDB4FA lavender-pink   */
+
+  /* NIGHT — contact section: everything black */
+  --aur-ground-night-r: 0; --aur-ground-night-g: 0; --aur-ground-night-b: 0;
+  --aur-cursor-night-r: 0; --aur-cursor-night-g: 0; --aur-cursor-night-b: 0;
+  --aur-band-night-r:   0; --aur-band-night-g:   0; --aur-band-night-b:   0;
+  --aur-overlap-night-r:0; --aur-overlap-night-g:0; --aur-overlap-night-b:0;
+
+  /* softer, wider, calmer than the older pages — the Figma ribbons are large and blurry */
+  --aur-cursor-radius: 300;   /* wide pool so mouse movement is easy to see */
+  --aur-band-width:    340;
+  --aur-speed:           6;
+  --aur-mag-pull:      0.7;   /* how strongly the ribbon is pulled toward the mouse (older pages: 0.35) */
+  --aur-overlap-blend: 1;
+  --aur-noise-mix:    0.10;
+
+  --mark-blue:   #0000ff;
+  --text-accent: #0000ff;
+}
+
+/* AURORA — DEPTH VARIANT, EMERALD — systems.html. Same 3-stop structure
+   and mechanism as :root.aurora-depth above (add BOTH classes:
+   class="aurora-depth aurora-emerald"), reusing the same mint/emerald
+   hues as the old :root.aurora-emerald variant so the page keeps its
+   established identity. Overriding --rd-blue/--mark-blue here also
+   recolours every shared component (links, eyebrows, depth meter,
+   cap-tool borders, cursor dot) automatically — nothing else to touch.
+   Known small inconsistency: the cursor RING and the WebGL organisms'
+   hover-glow are hardcoded blue in their source files (not read from a
+   CSS variable), so they stay blue here as a "this is interactive"
+   signal even on the emerald page — a deliberate compromise, not a bug,
+   but worth revisiting if it reads as a mismatch in practice. */
+:root.aurora-depth.aurora-emerald {
+  /* HERO — white, with mint + emerald ribbons */
+  --aur-ground-start-r: 255; --aur-ground-start-g: 255; --aur-ground-start-b: 255; /* #FFFFFF white          */
+  --aur-cursor-start-r: 190; --aur-cursor-start-g: 250; --aur-cursor-start-b: 225; /* #BEFAE1 pale mint (cursor pool) */
+  --aur-band-start-r:   200; --aur-band-start-g:   233; --aur-band-start-b:   210; /* #C8E9D2 sage-mint      */
+  --aur-overlap-start-r:255; --aur-overlap-start-g: 255; --aur-overlap-start-b:255; /* white: adds nothing extra where cursor + band meet */
+
+  /* MID — soft mint ground. Bright spotlight, sea-green band, sage where they meet */
+  --aur-ground-end-r: 216; --aur-ground-end-g: 245; --aur-ground-end-b: 230;      /* #D8F5E6 soft mint      */
+  --aur-cursor-end-r: 255; --aur-cursor-end-g: 255; --aur-cursor-end-b: 255;      /* #FFFFFF spotlight      */
+  --aur-band-end-r:   120; --aur-band-end-g:   210; --aur-band-end-b:   175;      /* #78D2AF sea green      */
+  --aur-overlap-end-r:170; --aur-overlap-end-g: 222; --aur-overlap-end-b: 195;    /* #AADEC3 sage           */
+
+  /* NIGHT — contact section: everything black */
+  --aur-ground-night-r: 0; --aur-ground-night-g: 0; --aur-ground-night-b: 0;
+  --aur-cursor-night-r: 0; --aur-cursor-night-g: 0; --aur-cursor-night-b: 0;
+  --aur-band-night-r:   0; --aur-band-night-g:   0; --aur-band-night-b:   0;
+  --aur-overlap-night-r:0; --aur-overlap-night-g:0; --aur-overlap-night-b:0;
+
+  --aur-cursor-radius: 300; --aur-band-width: 340; --aur-speed: 6;
+  --aur-mag-pull: 0.7; --aur-overlap-blend: 1; --aur-noise-mix: 0.10;
+
+  --rd-blue:         #047857;              /* emerald accent — reused from the old aurora-emerald variant */
+  --rd-blue-rgb:     4, 120, 87;           /* same colour as --rd-blue, as an r,g,b triplet — keep these two in sync */
+  --rd-blue-on-dark: #34c98f;              /* lightened for the black contact section */
+  --mark-blue:   #047857;
+  --text-accent: #047857;
+}
+
+/* AURORA — DEPTH VARIANT, CORAL — graphics.html (and any graphics project
+   page). Same 3-stop structure as :root.aurora-depth / the emerald variant
+   (add BOTH classes: class="aurora-depth aurora-coral"). Hues come from the
+   old :root.aurora-coral variant. --rd-blue is the ACCENT used for text,
+   borders and filled chips with white text on them, so it is the DARKENED
+   coral (≈5.7:1 on white) rather than the old bright #ff4060 — keep
+   --rd-blue and --rd-blue-rgb in sync, and --rd-blue-on-dark is the same
+   hue lightened for the black contact section. */
+:root.aurora-depth.aurora-coral {
+  /* HERO — white, with pale coral + coral-cream ribbons */
+  --aur-ground-start-r: 255; --aur-ground-start-g: 255; --aur-ground-start-b: 255; /* #FFFFFF white          */
+  --aur-cursor-start-r: 255; --aur-cursor-start-g: 214; --aur-cursor-start-b: 204; /* #FFD6CC pale coral (cursor pool) */
+  --aur-band-start-r:   250; --aur-band-start-g:   214; --aur-band-start-b:   222; /* #FAD6DE blush-pink     */
+  --aur-overlap-start-r:255; --aur-overlap-start-g: 255; --aur-overlap-start-b:255; /* white: adds nothing extra where cursor + band meet */
+
+  /* MID — soft rose ground. Bright spotlight, coral band, rose where they meet */
+  --aur-ground-end-r: 255; --aur-ground-end-g: 228; --aur-ground-end-b: 226;      /* #FFE4E2 soft rose      */
+  --aur-cursor-end-r: 255; --aur-cursor-end-g: 255; --aur-cursor-end-b: 255;      /* #FFFFFF spotlight      */
+  --aur-band-end-r:   255; --aur-band-end-g:   168; --aur-band-end-b:   160;      /* #FFA8A0 coral          */
+  --aur-overlap-end-r:250; --aur-overlap-end-g: 190; --aur-overlap-end-b: 196;    /* #FABEC4 rose           */
+
+  /* NIGHT — contact section: everything black */
+  --aur-ground-night-r: 0; --aur-ground-night-g: 0; --aur-ground-night-b: 0;
+  --aur-cursor-night-r: 0; --aur-cursor-night-g: 0; --aur-cursor-night-b: 0;
+  --aur-band-night-r:   0; --aur-band-night-g:   0; --aur-band-night-b:   0;
+  --aur-overlap-night-r:0; --aur-overlap-night-g:0; --aur-overlap-night-b:0;
+
+  --aur-cursor-radius: 300; --aur-band-width: 340; --aur-speed: 6;
+  --aur-mag-pull: 0.7; --aur-overlap-blend: 1; --aur-noise-mix: 0.10;
+
+  --rd-blue:         #c4233f;              /* coral accent, darkened for legibility */
+  --rd-blue-rgb:     196, 35, 63;          /* same colour as --rd-blue, as an r,g,b triplet — keep these two in sync */
+  --rd-blue-on-dark: #ff7d90;              /* lightened for the black contact section */
+  --mark-blue:   #c4233f;
+  --text-accent: #c4233f;
+}
+
+/* Shared redesign components ─────────────────────────────────── */
+.rd-eyebrow {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-rd-mono); font-weight: 400;
+  font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase;
+  color: var(--rd-blue); white-space: nowrap;
+}
+.rd-eyebrow-th { font-family: var(--font-rd-thai); letter-spacing: 0; text-transform: none; }
+
+.rd-h2 {
+  align-self: flex-start;   /* hug its own text width — some parents (WIP/Featured/Capabilities headers' flex columns) have no align-items, so default "stretch" was sizing this to the full container width instead of the words, which then over-widened the background-lab bokeh text-safety rect */
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h2); line-height: 0.854; letter-spacing: 0;
+  color: var(--rd-black);
+}
+.rd-h2 .ln { display: block; }
+.rd-h2 .ln + .ln { margin-top: 2px; }
+.rd-h2 .accent { color: var(--rd-blue); }
+
+/* underlined text link with arrow (hero CTAs, "All work", "Full background") */
+.rd-link {
+  --ic-w: 1.33em;                                   /* icon size: 24px @ 18px label (.rd-link--sm = 18px) */
+  display: inline-flex; align-items: center; gap: 0;
+  padding-top: var(--rd-pad-md);
+  border: 0; border-bottom: 1px solid var(--rd-blue); border-radius: 1px;
+  background: none; color: var(--rd-blue);
+  font-family: var(--font-rd-mono); font-weight: 400;
+  font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; white-space: nowrap;
+  transition: color .25s ease, border-color .25s ease, margin-right .4s ease;
+}
+.rd-link--sm { --ic-w: 1em; }
+.rd-link:hover, .rd-link:focus-visible { color: var(--rd-black); border-bottom-color: var(--rd-black); }
+.rd-link--flush { padding-top: 0; }
+
+/* Icons are painted with the exported Figma SVG as a mask, so they take the link's
+   current colour. In a link the icon starts at zero width and grows on hover, so the
+   underline stretches under it — no empty gap at rest. The negative right margin
+   soaks up the growth so neighbouring links never get pushed sideways. */
+.rd-ic {
+  flex: none; display: inline-block;
+  width: var(--ic-w, 1.33em); height: var(--ic-w, 1.33em);
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  opacity: 0; transform: translate(-5px, 5px);
+  transition: opacity .3s ease, transform .4s cubic-bezier(.23,1,.32,1), width .4s ease, margin-left .4s ease;
+}
+.rd-link .rd-ic { width: 0; margin-left: 0; }
+.rd-link:hover, .rd-link:focus-visible { margin-right: calc(-1 * (10px + var(--ic-w))); }
+.rd-link:hover .rd-ic, .rd-link:focus-visible .rd-ic { width: var(--ic-w); margin-left: 10px; }
+.rd-ic--arrow   { -webkit-mask-image: url('../media/icons/arrow-24.svg');        mask-image: url('../media/icons/arrow-24.svg'); }
+.rd-ic--arrow18 { -webkit-mask-image: url('../media/icons/arrow-18.svg');        mask-image: url('../media/icons/arrow-18.svg'); }
+.rd-ic--send    { -webkit-mask-image: url('../media/icons/contact-send.svg');    mask-image: url('../media/icons/contact-send.svg'); }
+.rd-ic--mail    { -webkit-mask-image: url('../media/icons/contact-mail.svg');    mask-image: url('../media/icons/contact-mail.svg'); }
+.rd-ic--linkedin{ -webkit-mask-image: url('../media/icons/contact-linkedin.svg');mask-image: url('../media/icons/contact-linkedin.svg'); }
+.rd-ic--behance { -webkit-mask-image: url('../media/icons/contact-behance.svg'); mask-image: url('../media/icons/contact-behance.svg'); }
+.rd-ic--instagram{-webkit-mask-image: url('../media/icons/contact-instagram.svg');mask-image: url('../media/icons/contact-instagram.svg'); }
+.rd-link:hover .rd-ic, .rd-link:focus-visible .rd-ic { opacity: 1; transform: none; }
+@media (hover: none) {   /* touch screens have no hover: show icons all the time */
+  .rd-ic { opacity: 1; transform: none; }
+  .rd-link .rd-ic { width: var(--ic-w); margin-left: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-ic { transform: none; } }
+
+/* PROJECT CARD — shared by every REDESIGN 2026 page's project grid
+   (index.html's Featured works, systems.html's Projects, graphics.html's
+   once it's redesigned). A page only needs its own `.proj-grid`/similar
+   wrapper for column count + gap — the card itself (`.pj` and everything
+   inside it) lives here once so all three pages render it identically and
+   any future tweak only needs to happen in one place. Content is wired in
+   per page by that page's own data-loader script, reading from Sanity via
+   js/sanity-data.js — this block is presentation only. */
+.pj {
+  position: relative; display: flex; flex-direction: column; background: #fff; overflow: hidden;
+  transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease;
+}
+/* Subtle version of .feat-card's hover lift (systems.html) — same easing,
+   toned down since a small grid card reads as too showy with the
+   spotlight card's full -6px/0.35 lift. */
+.pj:hover, .pj:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 32px -18px rgba(var(--rd-blue-rgb), 0.3); }
+@media (prefers-reduced-motion: reduce) { .pj:hover, .pj:focus-visible { transform: none; } }
+.pj-media { position: relative; isolation: isolate; aspect-ratio: 4 / 3; background: var(--rd-media-ph); overflow: hidden; }
+.pj-media img, .pj-media video {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .55s cubic-bezier(.23,1,.32,1);
+}
+.pj:hover .pj-media img, .pj:hover .pj-media video { transform: scale(1.04); }
+/* A gif's poster canvas (see js/project-card.js's mediaEl/wireMedia) sits
+   directly on top of the real, always-playing <img class="gif-real">,
+   showing a frozen first frame at rest and fading out on hover so the
+   real gif underneath is revealed already mid-animation. */
+.gif-real, .gif-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gif-poster { background: var(--rd-media-ph); transition: opacity .3s ease; }
+.pj:hover .gif-poster, .pj:focus-visible .gif-poster { opacity: 0; }
+@media (hover: none) { .gif-poster { opacity: 0; } }   /* touch: no hover, so show the real (playing) gif */
+.pj-info { display: flex; flex-direction: column; gap: 2px; padding: var(--rd-pad-md); }
+.pj-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 0;
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue);
+}
+.pj-title {
+  font-weight: 400; font-size: var(--rd-fs-label); line-height: normal;
+  letter-spacing: var(--rd-track); text-transform: uppercase; color: var(--rd-black);
+}
+/* Title hover: an underline that draws left-to-right under the title
+   (a background-image sized 0%→100% on hover, not a static border — this
+   is the classic trick specifically because it fragments correctly per
+   text LINE for a wrapped 2-line title, unlike a single ::after bar sized
+   to the element's box) plus an arrow icon, reusing .rd-ic's own reveal
+   mechanic (width/opacity 0→grown) the same way .rd-link does, just
+   re-triggered off the card's hover instead of the link's own. The
+   gradient lives on `.pj-title-wrap` — the span wrapping BOTH the title
+   text and the icon, not just the text — specifically so the underline
+   runs all the way under the icon too, with no gap where the two used to
+   be two separately-underlined siblings; `.pj-title-wrap` stays `display:
+   inline` (not inline-flex) so it still fragments per line like a plain
+   text underline would. Icon size/asset/gap (--ic-w: 1em, arrow-18.svg,
+   10px gap) deliberately copy `.rd-link--sm`'s "All creative tech work"
+   link on the homepage exactly, per an explicit ask to match that link's
+   icon rather than the bigger hero-CTA one (.rd-ic--arrow/1.33em) this
+   used before. */
+.pj-title-wrap {
+  display: inline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat; background-position: left bottom;
+  background-size: 0% 1px; padding-bottom: 2px;
+  transition: background-size .45s cubic-bezier(.23,1,.32,1);
+}
+.pj-title-ic { --ic-w: 1em; width: 0; margin-left: 0; vertical-align: -3px; }
+.pj:hover .pj-title-wrap, .pj:focus-visible .pj-title-wrap { background-size: 100% 1px; }
+.pj:hover .pj-title-ic, .pj:focus-visible .pj-title-ic { width: var(--ic-w); margin-left: 10px; opacity: 1; transform: none; }
+@media (hover: none) {   /* touch: no hover, so show the underline + icon all the time */
+  .pj-title-wrap { background-size: 100% 1px; }
+  .pj-title-ic { width: var(--ic-w); margin-left: 10px; opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pj-title-ic { transition: opacity .3s ease; transform: none; } }
+.pj-desc { font-size: var(--rd-fs-small); line-height: 1.625; font-weight: 300; }
+/* Tools sits BELOW the description, deliberately styled like .pj-year (muted
+   ink-soft, not accent blue) rather than duplicating .pj-tags' look — the
+   blue eyebrow line above the title is the curated Field of work category,
+   this is supplementary "made with" detail, and the two need to read as
+   different kinds of information, not one merged list. */
+.pj-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 0;
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-ink-soft);
+}
+.pj-year {
+  font-weight: 400; font-size: var(--rd-fs-tag); line-height: normal;
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-ink-soft);
+}
+.pj.is-hidden { display: none; }   /* systems.html's tag filter toggles this; harmless where unused */
+
+/* Images/videos on a project card start tinted with a colour layer and fade
+   to full colour on hover (only when there's real media). Shared here for
+   `.pj`; a page adds its own extra hover-trigger selector alongside `.pj`
+   for any other card type on that page that also uses `.has-media`
+   (index.html: `.wip-card`; systems.html: `.feat-card`). */
+.has-media::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--rd-blue); mix-blend-mode: color;
+  opacity: 1; transition: opacity .6s ease;
+}
+.pj:hover .has-media::after, .pj:focus-visible .has-media::after { opacity: 0; }
+@media (hover: none) { .has-media::after { opacity: 0; } }   /* touch: no hover, so show full colour */
+
+.empty-note { grid-column: 1 / -1; font-size: var(--rd-fs-small); color: var(--rd-ink-soft); }
+
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  FEATURED / HIGHLIGHT CARD (.feat-card) — THE ONE PLACE TO     ║
+   ║  REDESIGN IT. Used by every page that shows a spotlight        ║
+   ║  project (systems.html, graphics.html). Its markup comes from  ║
+   ║  ProjectCard.featHTML() in js/project-card.js; its styling is  ║
+   ║  this section and nothing else (no page keeps its own copy).   ║
+   ║  To change the design: edit featHTML() for structure and this  ║
+   ║  block for looks — every page follows.                         ║
+   ╚═══════════════════════════════════════════════════════════════╝
+   It is ONE <a> (media + info are two grid columns), so hovering
+   anywhere on it triggers the colour fade, image zoom, lift and the
+   title underline together. Text rows reuse the shared .pj-tags/
+   .pj-title/.pj-desc/.pj-tools classes on purpose — the type can't drift
+   from the regular grid card. Hover triggers for the pieces that live in
+   the .pj family (.has-media tint, title underline + icon, gif poster
+   fade) are listed here for .feat-card, since it is a different ancestor
+   class than .pj. */
+.feat-card {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid);
+  background: #fff;
+  transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease;
+}
+.feat-card:hover, .feat-card:focus-visible { transform: translateY(-6px); box-shadow: 0 22px 44px -22px rgba(var(--rd-blue-rgb), 0.35); }
+@media (prefers-reduced-motion: reduce) { .feat-card:hover, .feat-card:focus-visible { transform: none; } }
+.feat-media { position: relative; isolation: isolate; align-self: start; aspect-ratio: 4 / 3; background: var(--rd-media-ph); overflow: hidden; }
+.feat-media img, .feat-media video {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .55s cubic-bezier(.23,1,.32,1);
+}
+.feat-card:hover .feat-media img, .feat-card:hover .feat-media video { transform: scale(1.04); }
+.feat-info { display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: var(--rd-pad-md); }
+.feat-card:hover .has-media::after, .feat-card:focus-visible .has-media::after { opacity: 0; }
+.feat-card:hover .pj-title-wrap, .feat-card:focus-visible .pj-title-wrap { background-size: 100% 1px; }
+.feat-card:hover .pj-title-ic, .feat-card:focus-visible .pj-title-ic { width: var(--ic-w); margin-left: 10px; opacity: 1; transform: none; }
+.feat-card:hover .gif-poster, .feat-card:focus-visible .gif-poster { opacity: 0; }
+@media (max-width: 900px) { .feat-card { grid-template-columns: 1fr; } }
+
+/* top bar — same look on every redesigned page. Set --chrome-o (0→1)
+   on <html> from script to fade it in; add .is-night for the dark theme.
+   The logo lives OUTSIDE this bar now (see .brand-mark below) — it needs
+   to stay visible and clickable even while the nav itself is faded out
+   at the very top of the page, so it can't be a child of an element
+   whose opacity is tied to --chrome-o (a parent's opacity dims its whole
+   subtree; a child can't opt back out of that). */
+.rd-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 700;
+  height: var(--rd-nav-h);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  color: var(--rd-ink);
+  opacity: var(--chrome-o, 1);
+  transition: background .5s ease, color .5s ease, opacity .25s ease;
+}
+.rd-nav.is-hidden:not(:focus-within) { pointer-events: none; }
+/* the logo — always visible so there's always a way back to the homepage,
+   independent of the nav bar's scroll-based fade. Fixed to the same slot
+   the nav bar's left edge reserves for it, so nothing shifts when the
+   nav fades in around it. Above .rd-nav (z-index 700) so its own
+   backdrop-blur never dims the logo. */
+.brand-mark {
+  position: fixed; z-index: 750;
+  left: clamp(12px, 1.8vw, 40px); top: calc(var(--rd-nav-h) / 2);
+  width: clamp(38px, 3.9vw, 58px); height: clamp(38px, 3.9vw, 58px);
+  margin-top: calc(clamp(38px, 3.9vw, 58px) / -2);
+  color: var(--rd-ink);
+  animation: navSwim 4.6s ease-in-out infinite;
+  transition: color .3s ease;
+}
+.brand-mark:hover { color: var(--rd-blue); }
+.brand-mark .glyph {
+  display: block; width: 100%; height: 100%;
+  transform: rotate(-90deg);
+  transition: transform .55s cubic-bezier(0.34,1.56,0.64,1);
+}
+.brand-mark:hover .glyph { transform: rotate(0deg); }
+.brand-mark svg { width: 100%; height: 100%; display: block; }
+.rd-nav-links {
+  display: flex; align-items: center; gap: clamp(14px, 2.7vw, 56px);
+  font-family: var(--font-rd-mono); font-weight: 400;
+  font-size: var(--rd-fs-label); letter-spacing: var(--rd-track); text-transform: uppercase;
+}
+.rd-nav-links a { color: inherit; padding: 8px 0; transition: color .2s ease, opacity .2s ease; }
+.rd-nav-links a:hover { color: var(--rd-blue); }
+:root.is-night .rd-nav { background: rgba(0,0,0,0.55); color: #fff; }
+:root.is-night .brand-mark { color: #fff; }
+:root.is-night .brand-mark:hover, :root.is-night .rd-nav-links a:hover { color: rgba(255,255,255,0.65); }
+@media (max-width: 600px) {
+  .rd-nav { justify-content: flex-end; padding-right: 16px; }
+  .rd-nav-links { gap: 14px; font-size: 12px; letter-spacing: .08em; }
+}
+@media (max-width: 360px) {
+  .rd-nav-links { gap: 10px; font-size: 11px; }
+}
+
+/* DEPTH METER — fixed on the right edge, like a submarine depth gauge.
+   --p (0→1) is set by script from scroll progress. Solid line = distance
+   already travelled; animated dots = distance still to go. */
+.depth-meter {
+  --p: 0;
+  --dm-ink: var(--rd-blue);
+  position: fixed; z-index: 5; pointer-events: none;   /* behind .page (z 10) so it never covers content */
+  right: clamp(10px, 1.4vw, 28px);
+  top: calc(var(--rd-nav-h) + 3vh); bottom: clamp(96px, 12vh, 150px);
+  width: clamp(20px, 2.7vw, 38px);
+  color: var(--dm-ink);
+  opacity: var(--chrome-o, 1);
+  transition: color .5s ease, opacity .25s ease;
+}
+:root.is-night .depth-meter { --dm-ink: #fff; }
+.dm-done, .dm-todo { position: absolute; left: 50%; transform: translateX(-50%); }
+.dm-done { top: 0; height: calc(var(--p) * 100%); width: 1px; background: currentColor; opacity: .85; }
+.dm-todo {
+  top: calc(var(--p) * 100%); bottom: 0; width: 3px;
+  background-image: radial-gradient(circle, currentColor 0.9px, transparent 1.2px);
+  background-size: 3px 8px; background-repeat: repeat-y; background-position: center 0;
+  opacity: .7;
+  animation: dmMarch 1.2s linear infinite;
+}
+@keyframes dmMarch { to { background-position: center 8px; } }
+.dm-spark {
+  position: absolute; left: 50%; top: calc(var(--p) * 100%);
+  width: 100%; aspect-ratio: 38 / 39;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  -webkit-mask: url('../media/icons/sparkle.svg') center / contain no-repeat;
+          mask: url('../media/icons/sparkle.svg') center / contain no-repeat;
+}
+.dm-readout {
+  position: absolute; right: calc(100% + 8px); top: calc(var(--p) * 100%);
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  padding: 0 4px; white-space: nowrap;   /* decorative: no fill behind the text */
+  font-family: var(--font-rd-mono); text-transform: uppercase;
+}
+.dm-zone { font-size: calc(var(--rd-fs-label) * 0.75); letter-spacing: var(--rd-track); line-height: 1.1; }
+.dm-depth { font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); opacity: .75; font-variant-numeric: tabular-nums; }
+.dm-zone.swap { animation: dmSwap .4s ease; }
+@keyframes dmSwap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .dm-readout { display: none; }
+  .depth-meter { width: 18px; right: 6px; }
+  :root { --dm-cx: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-todo, .brand-mark { animation: none; }
+}
+
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -585,72 +1082,65 @@ body::after {
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  CONTENT BLOCKS — project-template.html's flexible block list ║
    ║  (text / image / image-pair / video / pullquote / divider /   ║
-   ║  stats). This is the ONE place to adjust how project content  ║
-   ║  looks, regardless of which project or which block type it    ║
-   ║  is — was previously only in project-template.html's own      ║
-   ║  <style>, moved here so it sits with everything else that's   ║
-   ║  meant to be edited in one central spot.                      ║
+   ║  stats). The ONE place to adjust how project content looks,   ║
+   ║  whichever project or block type it is. REDESIGN 2026 tokens  ║
+   ║  (--rd-*), so it follows each project's own accent colour     ║
+   ║  (emerald for Systems, coral for Graphics).                   ║
    ╚═══════════════════════════════════════════════════════════════╝ */
-/* all blocks share this wrapper */
-.block { padding: 4rem var(--pad); }
-.block + .block { border-top: .5px solid var(--border); }
-.block-inner { max-width: var(--col); margin: 0 auto; }
+/* all blocks share this wrapper (page-level sections override it with `section.block`) */
+.block { padding: calc(var(--rd-pad-lg) * .55) var(--rd-pad-x); }
+.block-inner { max-width: none; }
+
+/* small uppercase caption style shared by figcaption / video caption / quote source / stat label */
+.block-image figcaption, .block-image-pair figcaption, .block-video .video-caption,
+.block-pullquote .pq-source, .divider-label, .stat-l {
+  font-family: var(--font-rd-mono); font-weight: 400; font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; line-height: normal; color: var(--rd-ink-soft);
+}
 
 /* ── text block ── */
+.block-text .block-inner { max-width: 70ch; }
 .block-text .block-heading {
-  font-family: var(--font-display); font-size: clamp(20px,2.5vw,30px);
-  font-weight: 600; color: var(--text-primary); margin-bottom: 1.2rem; line-height: 1.15;
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(30px, 2.4vw + 18px, 64px); line-height: .95; color: var(--rd-black);
+  margin-bottom: var(--rd-gap-sm);
 }
-.block-text .block-heading em { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--text-secondary); }
-.block-text .block-body {
-  font-size: var(--fs-md); line-height: 2.15; color: var(--text-secondary);
-}
-.block-text .block-body p+p { margin-top: 1.1em; }
+.block-text .block-heading em { font-style: normal; color: var(--rd-blue); }
+.block-text .block-body { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; color: var(--rd-black); }
+.block-text .block-body p + p { margin-top: 1.11em; }
 
 /* ── image block ── */
-.block-image figure { display: flex; flex-direction: column; gap: .8rem; }
-.block-image figure img, .block-image figure video {
-  width: 100%; border-radius: 2px; display: block;
-  background: rgba(14,30,28,.04);
-}
-.block-image figcaption {
-  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em;
-  text-transform: uppercase; color: var(--text-dim);
-}
+.block-image figure { display: flex; flex-direction: column; gap: var(--rd-gap-sm); }
+.block-image figure img, .block-image figure video { width: 100%; display: block; background: var(--rd-media-ph); }
 
 /* ── image-pair block ── */
-.block-image-pair .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
-.block-image-pair figure { display: flex; flex-direction: column; gap: .6rem; background: rgba(255,255,255,1); padding-bottom: .6rem; }
-.block-image-pair figure img, .block-image-pair figure video { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
-.block-image-pair figcaption { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); padding: 0 .5rem; }
+.block-image-pair .pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.block-image-pair figure { display: flex; flex-direction: column; gap: var(--rd-gap-sm); }
+.block-image-pair figure img, .block-image-pair figure video { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; background: var(--rd-media-ph); }
 
 /* ── video block ── */
-.block-video .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 2px; }
+.block-video .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: var(--rd-media-ph); }
 .block-video .video-wrap iframe, .block-video .video-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
-.block-video .video-caption { margin-top: .8rem; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.block-video .video-caption { margin-top: var(--rd-gap-sm); }
 
 /* ── pullquote block ── */
-.block-pullquote { background: rgba(120,130,255,.04); border-left: 3px solid var(--mark-blue); }
+.block-pullquote .block-inner { max-width: 60rem; padding-left: var(--rd-pad-md); border-left: 1px solid var(--rd-blue); }
 .block-pullquote .pq-text {
-  font-family: var(--font-accent); font-style: italic; font-weight: 300;
-  font-size: clamp(24px,3.5vw,42px); line-height: 1.3; color: var(--text-primary);
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(28px, 3vw + 12px, 72px); line-height: 1; color: var(--rd-black);
 }
-.block-pullquote .pq-source {
-  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .18em;
-  text-transform: uppercase; color: var(--text-dim); margin-top: 1rem;
-}
+.block-pullquote .pq-source { color: var(--rd-blue); margin-top: var(--rd-gap-sm); }
 
 /* ── divider block ── */
-.block-divider { padding: 2rem var(--pad); }
-.divider-inner { display: flex; align-items: center; gap: 1.2rem; }
-.divider-line { flex: 1; height: .5px; background: var(--border); }
-.divider-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .28em; text-transform: uppercase; color: var(--text-dim); flex-shrink: 0; }
+.block-divider { padding-top: calc(var(--rd-pad-lg) * .25); padding-bottom: calc(var(--rd-pad-lg) * .25); }
+.divider-inner { display: flex; align-items: center; gap: var(--rd-gap-sm); }
+.divider-line { flex: 1; height: 1px; background: rgba(14,30,28,0.18); }
+.divider-label { flex-shrink: 0; }
 
 /* ── stats block ── */
-.block-stats .stats-row { display: grid; gap: 1px; background: var(--border); }
-.stat-cell { background: rgba(255,255,255,.5); backdrop-filter: blur(12px); padding: 1.6rem 1.8rem; }
-.stat-n { font-family: var(--font-display); font-size: clamp(32px,4vw,52px); font-weight: 700; color: var(--text-primary); line-height: 1; margin-bottom: .3rem; }
-.stat-l { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .2em; text-transform: uppercase; color: var(--text-dim); }
+.block-stats .stats-row { display: grid; gap: var(--rd-gap-grid); }
+.stat-cell { background: #fbfcff; border-radius: 10px; padding: var(--rd-pad-md); display: flex; flex-direction: column; gap: 6px; }
+.stat-n { font-family: var(--font-heading); font-weight: 400; font-size: clamp(36px, 3vw + 14px, 84px); line-height: 1; color: var(--rd-blue); }
 
 /* ── wide modifier (full bleed) ── */
 .block.wide .block-inner { max-width: 100%; }

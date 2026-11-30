@@ -1,550 +1,248 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="aurora-depth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Project — Bam Portfolio</title>
-<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/shared.css?v=5">
+<link rel="stylesheet" href="css/page.css?v=2">
+
+<!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
-<script src="js/sanity-data.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+Thai:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Emilea.otf" as="font" type="font/otf" crossorigin>
+
 <style>
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  0. TOKENS                                                     ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   Colour, font-family, font-size, and --nav-h tokens now come from
-   shared.css (AURORA PALETTE + TYPE SCALE sections) — this used to
-   be a third hand-copied palette (with its own drifted, low-contrast
-   --text2/--text3/--accent values) kept separately from index.html
-   and systems.html. Only truly page-local layout tokens stay here. */
-:root {
-  --border: rgba(14,30,28,0.07);
-  --glass:  rgba(255,255,255,0.50);
-  --pad:    2.5rem;
-  --col:    720px;
+/* The project's body content (text / image / video / quote / stats blocks)
+   is styled in css/shared.css's CONTENT BLOCKS section. This block only holds
+   the hero and the previous/next cards, which exist on this page alone. */
+
+/* ── HERO — text first, then the project's own hero media ── */
+#hero { min-height: 0; display: block; padding: calc(var(--rd-nav-h) + var(--rd-pad-lg)) var(--rd-pad-x) var(--rd-pad-md); }
+.proj-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rd-gap-sm); max-width: 1100px; }
+.proj-hero-copy > .rd-eyebrow { margin-top: var(--rd-gap-sm); }
+.proj-title {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: var(--rd-fs-h2); line-height: .9; letter-spacing: -.01em; color: var(--rd-black);
+  overflow-wrap: anywhere;
 }
+.proj-latin { font-size: var(--rd-fs-body); line-height: 1.667; font-weight: 300; max-width: 46ch; }
+.proj-meta { display: flex; flex-wrap: wrap; gap: var(--rd-gap-md); margin-top: var(--rd-gap-sm); }
+.proj-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.proj-meta-lbl { font-weight: 400; font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-ink-soft); }
+.proj-meta-val { font-weight: 400; font-size: var(--rd-fs-label); letter-spacing: var(--rd-track); text-transform: uppercase; }
+.proj-hero-media { margin-top: var(--rd-gap-md); aspect-ratio: 16 / 9; background: var(--rd-media-ph); overflow: hidden; }
+.proj-hero-media img, .proj-hero-media video { width: 100%; height: 100%; object-fit: cover; }
 
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  1. BASE                                                      ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-display);font-size:var(--fs-md);color:var(--text-primary);
-  background:rgb(255,255,255);cursor:none;overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
+/* ── PREVIOUS / NEXT ── */
+.proj-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-gap-grid); }
+.proj-nav-cell {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--rd-pad-md);
+  background: #fbfcff; border-radius: 10px;
+  transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease;
 }
-a{text-decoration:none;color:inherit}
-#aurora{position:fixed;inset:0;z-index:0;pointer-events:none}
-.page{position:relative;z-index:10;padding-top:var(--nav-h)}
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  2. NAV                                                       ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   The whole top bar (incl. logo size, hairlines, swim animation) now
-   lives in css/shared.css under .aurora-nav — this page just puts
-   that class on <nav> and the shared block does the rest. Edit
-   shared.css to change the nav on every aurora page at once. */
-
-/* cursor */
-.cur-dot{position:fixed;z-index:9999;pointer-events:none;width:5px;height:5px;border-radius:50%;background:var(--text-accent);transform:translate(-50%,-50%)}
-.cur-ring{position:fixed;z-index:9998;pointer-events:none;width:30px;height:30px;border-radius:50%;border:.5px solid rgba(120,130,255,.35);transform:translate(-50%,-50%);transition:width .22s,height .22s,border-color .22s}
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  3. HERO (fixed template — same for every project)           ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-#hero{
-  min-height:100vh;display:flex;flex-direction:column;
-  justify-content:flex-end;padding:0 var(--pad) 5rem;position:relative;
-}
-
-/* corner ticks */
-.ct-wrap{position:absolute;inset:0;pointer-events:none;z-index:1}
-.ct{position:absolute;width:9px;height:9px;border-color:rgba(14,30,28,0.16);border-style:solid}
-.ct.tl{top:28px;left:28px;border-width:1px 0 0 1px}
-.ct.tr{top:28px;right:28px;border-width:1px 1px 0 0}
-.ct.bl{bottom:28px;left:28px;border-width:0 0 1px 1px}
-.ct.br{bottom:28px;right:28px;border-width:0 1px 1px 0}
-
-.hero-back{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2rem;transition:color .2s;position:relative;z-index:2}
-.hero-back:hover{color:var(--text-accent)}
-.hero-back svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8}
-
-.hero-copy{position:relative;z-index:2;max-width:740px}
-
-/* eyebrow */
-.eyebrow-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem}
-.eyebrow-mark{font-family:var(--font-thai);font-size:var(--fs-sm);font-weight:600;color:var(--mark-blue);letter-spacing:.04em}
-.eyebrow-strokes{display:flex;flex-direction:column;gap:3px}
-.eyebrow-strokes span{display:block;height:1.5px;border-radius:1px;background:var(--mark-blue)}
-.eyebrow-strokes span:nth-child(1){width:14px;opacity:.9}
-.eyebrow-strokes span:nth-child(2){width:10px;opacity:.55}
-.eyebrow-strokes span:nth-child(3){width:6px;opacity:.3}
-.eyebrow-label{font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.28em;text-transform:uppercase;color:var(--text-accent)}
-
-/* title */
-.hero-h1{font-family:var(--font-display);font-size:clamp(52px,7.5vw,100px);font-weight:700;line-height:.88;letter-spacing:-.025em;color:var(--text-primary);margin-bottom:.4rem}
-.hero-h1 em{font-family:var(--font-accent);font-style:italic;font-weight:300;color:var(--text-secondary);font-size:.58em;display:block;margin-top:.2em}
-
-.hero-meta{display:flex;align-items:flex-start;gap:3rem;margin-bottom:2.5rem;flex-wrap:wrap}
-.hero-role{max-width:380px}
-.hero-role-lbl{font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:var(--text-accent);margin-bottom:.4rem}
-.hero-role-txt{font-size:var(--fs-md);color:var(--text-secondary);line-height:1.85}
-
-.hero-tools{display:flex;flex-wrap:wrap;gap:4px}
-.tool-pill{font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.08em;background:rgba(120,130,255,.07);border:.5px solid rgba(120,130,255,.22);color:rgba(60,65,220,.85);padding:3px 8px;border-radius:2px}
-
-/* hero image */
-.hero-img-wrap{
-  position:absolute;inset:0;z-index:0;overflow:hidden;
-}
-.hero-img-wrap img,.hero-img-wrap video{
-  width:100%;height:100%;object-fit:cover;
-  filter:brightness(.88);
-}
-/* when there's a hero image, text needs to be light */
-#hero.has-img .hero-back,
-#hero.has-img .eyebrow-label,
-#hero.has-img .eyebrow-mark,
-#hero.has-img .hero-h1,
-#hero.has-img .hero-role-lbl,
-#hero.has-img .hero-role-txt,
-#hero.has-img .tool-pill{
-  color:rgba(255,255,255,.9) !important;
-}
-#hero.has-img .eyebrow-strokes span,
-#hero.has-img .hero-h1 em{ color:rgba(255,255,255,.6) !important }
-#hero.has-img .tool-pill{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
-.hero-img-overlay{
-  position:absolute;inset:0;z-index:1;
-  background:linear-gradient(to top, rgba(14,30,28,.72) 0%, rgba(14,30,28,.18) 55%, transparent 100%);
-}
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  4. PROJECT BODY (flexible block list)                        ║
-   ╚═══════════════════════════════════════════════════════════════╝
-   All .block-* styling (text/image/image-pair/video/pullquote/
-   divider/stats) now lives in css/shared.css's CONTENT BLOCKS
-   section — the one place to adjust how project content looks,
-   regardless of project or block type. This page just supplies the
-   page-local layout tokens those rules read (--pad, --col, --border,
-   defined in TOKENS above). */
-#body-content{
-  border-top:.5px solid var(--border);
-  position:relative;z-index:10;
-}
-
-/* reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.23,1,.32,1),transform .65s cubic-bezier(.23,1,.32,1)}
-.reveal.visible{opacity:1;transform:translateY(0)}
-
-/* ╔═══════════════════════════════════════════════════════════════╗
-   ║  5. FOOTER NAV (prev / next)                                  ║
-   ╚═══════════════════════════════════════════════════════════════╝ */
-.proj-nav{
-  display:grid;grid-template-columns:1fr 1fr;
-  border-top:.5px solid var(--border);position:relative;z-index:10;
-}
-.proj-nav-cell{
-  padding:2.5rem var(--pad);display:flex;flex-direction:column;gap:.5rem;
-  transition:background .22s;cursor:none;
-}
-.proj-nav-cell:hover{background:rgba(120,130,255,.04)}
-.proj-nav-cell.next{text-align:right;border-left:.5px solid var(--border)}
-.proj-nav-dir{font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim)}
-.proj-nav-title{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--text-primary)}
-.proj-nav-latin{font-family:var(--font-accent);font-style:italic;font-size:var(--fs-md);color:var(--text-secondary)}
-
-/* footer */
-.footer{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1.6rem var(--pad);border-top:.5px solid var(--border);font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim)}
-.footer-links{display:flex;gap:1.8rem}
-.footer-link{transition:color .2s}
-.footer-link:hover{color:var(--text-accent)}
-
-/* empty body state */
-.empty-body{
-  padding:6rem var(--pad);text-align:center;
-  font-family:var(--font-mono);font-size:var(--fs-sm);letter-spacing:.18em;text-transform:uppercase;
-  color:var(--text-dim);border-top:.5px solid var(--border);position:relative;z-index:10;
-}
-.empty-body a{color:var(--text-accent);border-bottom:.5px solid rgba(120,130,255,.3)}
-
-@media(max-width:768px){
-  :root{--pad:1.2rem}
-  .proj-nav{grid-template-columns:1fr}
-  .proj-nav-cell.next{border-left:none;border-top:.5px solid var(--border)}
-}
+.proj-nav-cell.next { text-align: right; align-items: flex-end; }
+.proj-nav-cell:hover, .proj-nav-cell:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 32px -18px rgba(var(--rd-blue-rgb), 0.3); }
+@media (prefers-reduced-motion: reduce) { .proj-nav-cell:hover, .proj-nav-cell:focus-visible { transform: none; } }
+.proj-nav-dir { font-weight: 400; font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); text-transform: uppercase; color: var(--rd-blue); }
+.proj-nav-title { font-weight: 400; font-size: var(--rd-fs-label); letter-spacing: var(--rd-track); text-transform: uppercase; }
+.proj-nav-latin { font-size: var(--rd-fs-small); font-weight: 300; color: var(--rd-ink-soft); }
+.empty-body { padding: var(--rd-pad-lg) var(--rd-pad-x); font-size: var(--rd-fs-small); color: var(--rd-ink-soft); }
+.empty-body a { color: var(--rd-blue); border-bottom: 1px solid currentColor; }
+@media (max-width: 700px) { .proj-nav { grid-template-columns: 1fr; } .proj-nav-cell.next { text-align: left; align-items: flex-start; } }
 </style>
 </head>
 <body>
 
-<canvas id="aurora"></canvas>
-<div class="cur-dot"></div>
-<div class="cur-ring"></div>
-<div id="progress-bar"><div id="progress-fill"></div></div>
-
-<!-- NAV -->
-<nav class="nav aurora-nav" id="nav">
-  <div class="nav-logo">
-    <a href="index.html" class="nav-logo-link" title="Back to homepage">
-      <span class="nav-logo-glyph">
-        <svg viewBox="0 0 801 801" fill-rule="evenodd"><path d="M489,551 L490,573 L493,594 L504,628 L511,641 L522,656 L537,671 L547,678 L561,659 L574,638 L569,635 L557,623 L546,605 L539,581 L537,551 Z M376,551 L377,575 L383,607 L390,626 L398,641 L408,655 L423,670 L434,678 L454,650 L461,638 L457,636 L443,622 L433,605 L426,581 L424,551 Z M263,551 L263,563 L266,590 L270,607 L276,624 L283,638 L294,654 L311,671 L321,678 L348,639 L338,631 L329,621 L319,603 L312,576 L311,551 Z M263,335 L263,437 L266,453 L281,482 L309,504 L333,511 L355,511 L384,501 L400,488 L427,506 L446,511 L468,511 L489,505 L506,495 L521,480 L531,463 L537,441 L537,335 Z M425,383 L488,383 L489,384 L489,438 L487,444 L482,452 L474,459 L468,462 L460,463 L459,464 L449,463 L438,458 L428,447 L424,436 L424,384 Z M312,383 L375,383 L376,384 L376,438 L374,444 L369,452 L361,459 L355,462 L347,463 L346,464 L336,463 L325,458 L316,449 L311,437 L311,384 Z M222,272 L260,301 L368,158 L393,144 L415,146 L434,160 L540,301 L578,271 L460,118 L425,99 L391,96 L364,103 L334,124 Z" fill="currentColor"/></svg>
-      </span>
-    </a>
-  </div>
-  <div class="nav-links">
-    <a href="systems.html" id="nav-systems" class="nav-link">Systems</a>
-    <a href="graphics.html" id="nav-graphics" class="nav-link">Graphics</a>
-    <a href="about.html"   class="nav-link">About</a>
-  </div>
-  <div class="nav-right">
-    <div class="nav-pip"><div class="pip-dot"></div><span>Open to work</span></div>
-    <a href="mailto:n.watcharawittayakul@icloud.com" class="nav-cta">Get in touch</a>
-  </div>
-</nav>
-
 <div class="page">
 
-<!-- HERO — populated by JS -->
-<section id="hero">
-  <div class="ct-wrap"><div class="ct tl"></div><div class="ct tr"></div><div class="ct bl"></div><div class="ct br"></div></div>
-  <div id="hero-img-slot"></div>
-  <div class="hero-copy" id="hero-copy"></div>
-</section>
+  <!-- ── HERO — filled in by the loader below ── -->
+  <section id="hero" data-zone="Project">
+    <div class="corner-ticks" aria-hidden="true">
+      <div class="ct tl"></div><div class="ct tr"></div>
+      <div class="ct bl"></div><div class="ct br"></div>
+    </div>
+    <div class="proj-hero-copy" id="hero-copy"></div>
+    <div id="hero-media-slot"></div>
+  </section>
 
-<!-- PROJECT BODY — flexible blocks populated by JS -->
-<div id="body-content"></div>
+  <!-- ── PROJECT BODY — flexible blocks (css/shared.css "CONTENT BLOCKS") ── -->
+  <section id="story" data-zone="Story"><div id="body-content"></div></section>
 
-<!-- PREV / NEXT NAV -->
-<nav class="proj-nav" id="proj-nav"></nav>
+  <!-- ── PREVIOUS / NEXT ── -->
+  <section id="more" class="block" data-zone="More"><nav class="proj-nav" id="proj-nav" aria-label="More projects"></nav></section>
+
+  <section id="contact" class="block" data-partial="contact"></section>
 
 </div><!-- /page -->
 
-<footer class="footer">
-  <span id="footer-title">Project</span>
-  <div class="footer-links">
-    <a href="systems.html" id="footer-back" class="footer-link">← Systems</a>
-    <a href="index.html"  class="footer-link">Home</a>
-  </div>
-  <span>Bam · 2025</span>
-</footer>
+<script src="js/sanity-data.js"></script>
+<script src="js/project-card.js"></script>
+<!-- data-defer-bg: this page picks its colour identity (emerald for Systems, coral for Graphics) AFTER loading the project, so the background must wait -->
+<script src="js/page-chrome.js" data-defer-bg></script>
 
-<!-- ╔═══════════════════════════════════════════════════════════════╗
-     ║  A. AURORA                                                    ║
-     ╚═══════════════════════════════════════════════════════════════╝ -->
 <script>
-(function(){
-  const cv=document.getElementById('aurora'),ctx=cv.getContext('2d');
-  const S=getComputedStyle(document.documentElement);
-  const t=n=>parseFloat(S.getPropertyValue(n))||0;
-  const GRS=t('--aur-ground-start-r'),GGS=t('--aur-ground-start-g'),GBS=t('--aur-ground-start-b');
-  const CRS=t('--aur-cursor-start-r'),CGS=t('--aur-cursor-start-g'),CBS=t('--aur-cursor-start-b');
-  const ARS=t('--aur-band-start-r'),AGS=t('--aur-band-start-g'),ABS=t('--aur-band-start-b');
-  const ORS=t('--aur-overlap-start-r'),OGS=t('--aur-overlap-start-g'),OBS=t('--aur-overlap-start-b');
-  const GRE=t('--aur-ground-end-r'),GGE=t('--aur-ground-end-g'),GBE=t('--aur-ground-end-b');
-  const CRE=t('--aur-cursor-end-r'),CGE=t('--aur-cursor-end-g'),CBE=t('--aur-cursor-end-b');
-  const ARE=t('--aur-band-end-r'),AGE=t('--aur-band-end-g'),ABE=t('--aur-band-end-b');
-  const ORE=t('--aur-overlap-end-r'),OGE=t('--aur-overlap-end-g'),OBE=t('--aur-overlap-end-b');
-  const CR=t('--aur-cursor-radius')||180,BW=t('--aur-band-width')||120,SP=t('--aur-speed')||8,OV=t('--aur-overlap-blend')||1.4,NM=t('--aur-noise-mix')||.225,SC=4;
-  let W,H,f=0,rMx,rMy,mx,my,sc=0;
-  const tmp=document.createElement('canvas'),tc=tmp.getContext('2d');
-  function rs(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;mx=rMx=W/2;my=rMy=H/2}
-  rs();window.addEventListener('resize',rs);
-  window.addEventListener('mousemove',e=>{rMx=e.clientX;rMy=e.clientY});
-  window.addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-window.innerHeight;sc=m>0?Math.min(window.scrollY/m,1):0},{passive:true});
-  const P=new Uint8Array(512);for(let i=0;i<256;i++)P[i]=P[i+256]=i;for(let i=255;i>0;i--){const j=Math.random()*(i+1)|0;[P[i],P[j]]=[P[j],P[i]];}
-  const fd=t2=>t2*t2*t2*(t2*(t2*6-15)+10),lp=(a,b,t2)=>a+t2*(b-a),gd=(h,x,y)=>{h&=3;return((h&1)?-x:x)+((h&2)?-y:y)};
-  function pn(x,y){const xi=Math.floor(x)&255,yi=Math.floor(y)&255,xf=x-Math.floor(x),yf=y-Math.floor(y),u=fd(xf),v=fd(yf);return lp(lp(gd(P[P[xi]+yi],xf,yf),gd(P[P[xi+1]+yi],xf-1,yf),u),lp(gd(P[P[xi]+yi+1],xf,yf-1),gd(P[P[xi+1]+yi+1],xf-1,yf-1),u),v)}
-  function fbm(x,y,ti,o){let v=0,a=1,fn=1,m=0;for(let i=0;i<o;i++){v+=pn(x*fn+ti*.3,y*fn+ti*.2)*a;m+=a;a*=.5;fn*=2.1;}return v/m}
-  const ss=(e0,e1,x)=>{const k=Math.max(0,Math.min((x-e0)/(e1-e0),1));return k*k*(3-2*k)},cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  function render(){
-    f++;mx+=(rMx-mx)*.12;my+=(rMy-my)*.12;
-    const ti=f*SP*.0006,s=sc;
-    const GR=lp(GRS,GRE,s),GG=lp(GGS,GGE,s),GB=lp(GBS,GBE,s);
-    const CR2=lp(CRS,CRE,s),CG=lp(CGS,CGE,s),CB=lp(CBS,CBE,s);
-    const AR=lp(ARS,ARE,s),AG=lp(AGS,AGE,s),AB=lp(ABS,ABE,s);
-    const OR=lp(ORS,ORE,s),OG=lp(OGS,OGE,s),OB=lp(OBS,OBE,s);
-    const sw=Math.ceil(W/SC),sh=Math.ceil(H/SC);
-    if(tmp.width!==sw||tmp.height!==sh){tmp.width=sw;tmp.height=sh}
-    const img=tc.createImageData(sw,sh);
-    for(let py=0;py<sh;py++){for(let px=0;px<sw;px++){
-      const wx=px*SC+SC*.5,wy=py*SC+SC*.5;
-      const cd=Math.sqrt((wx-mx)**2+(wy-my)**2);
-      const sw2=ss(CR*.55,0,cd);let cL=cl(ss(CR,0,cd)+sw2*sw2*.5,0,1);
-      let aX=fbm(wy*.004,ti*.5,ti,3)*W*.75+W*.5;
-      const rD=Math.abs(wy-my),mp=ss(CR*1.6,0,rD)*ss(CR*2.2,0,Math.abs(aX-mx));
-      aX+=(mx-aX)*mp*.35;
-      const aD=Math.abs(wx-aX),base=.35+s*.65;
-      let aL=ss(BW,0,aD)*base;
-      const aB=ss(BW*(1+mp*.8),0,aD)*base;
-      aL=Math.max(aL,aB*(.4+mp*.6));
-      const n=NM>0?fbm(wx*.009,wy*.009,ti,2)*NM:0,gr=NM>0?fbm(wx*.025,wy*.025,ti*1.4,2)*NM*40:0;
-      const cl2=cl(cL+n,0,1),al=cl(aL+n*.5,0,1),ov=cl2*al*OV;
-      const i=(py*sw+px)*4;
-      img.data[i]=cl(GR+gr+Math.round((CR2-GR)*cl2+(AR-GR)*al+(OR-GR)*ov),0,255);
-      img.data[i+1]=cl(GG+gr+Math.round((CG-GG)*cl2+(AG-GG)*al+(OG-GG)*ov),0,255);
-      img.data[i+2]=cl(GB+gr+Math.round((CB-GB)*cl2+(AB-GB)*al+(OB-GB)*ov),0,255);
-      img.data[i+3]=255;
-    }}
-    tc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(tmp,0,0,W,H);
-    requestAnimationFrame(render);
+(function () {
+  const esc = ProjectCard.esc;
+  const pid = new URLSearchParams(location.search).get('id');
+  const bodyEl = document.getElementById('body-content');
+
+  const SECTION_INFO = {
+    systems:  { label: 'Systems & Computation', link: 'systems.html',  thai: 'ระบบ',    cls: 'aurora-emerald', nav: 'Systems' },
+    graphics: { label: 'Graphics & Motion',     link: 'graphics.html', thai: 'กราฟิก',  cls: 'aurora-coral',   nav: 'Graphics' }
+  };
+
+  function start() { PageChrome.startBackground(); }
+
+  if (!pid) {
+    document.title = 'Project not found';
+    bodyEl.innerHTML = '<div class="empty-body">No project selected. <a href="systems.html">Browse the work</a>.</div>';
+    start(); return;
   }
-  ctx.fillStyle=`rgb(${GRS},${GGS},${GBS})`;ctx.fillRect(0,0,W,H);render();
-})();
-</script>
 
-<!-- ╔═══════════════════════════════════════════════════════════════╗
-     ║  B. PAGE LOADER                                               ║
-     ╚═══════════════════════════════════════════════════════════════╝ -->
-<script>
-(function(){
-
-  /* ── get project id from URL ────────────────────────────── */
-  const params = new URLSearchParams(location.search);
-  const pid    = params.get('id');
-  if (!pid) { document.title = 'Project not found'; return; }
-
-  /* ── fetch data ─────────────────────────────────────────── */
   PORTFOLIO_DATA.fetchPortfolio()
     .then(data => {
-      // search across systems + graphics featured and all groups
-      let proj = null, projSection = null, allProjects = [];
-      const sections = ['systems', 'graphics'];
-      sections.forEach(sec => {
-        const sd = data[sec];
-        if (!sd) return;
-        if (sd.featured?.id === pid) { proj = sd.featured; projSection = sec; }
-        (sd.groups||[]).forEach(g => {
-          (g.projects||[]).forEach(p => {
-            allProjects.push(p);
-            if (p.id === pid) { proj = p; projSection = sec; }
-          });
-        });
+      let proj = null, section = null;
+      ['systems', 'graphics'].forEach(sec => {
+        const sd = data[sec]; if (!sd) return;
+        if (sd.featured && sd.featured.id === pid) { proj = sd.featured; section = sec; }
+        ProjectCard.collectProjects(sd.groups).forEach(p => { if (p.id === pid) { proj = p; section = sec; } });
       });
       if (!proj) {
-        document.getElementById('body-content').innerHTML =
-          '<div class="empty-body">Project not found. Check the URL parameter matches a project slug in Sanity.</div>';
-        return;
+        bodyEl.innerHTML = '<div class="empty-body">Project not found. Check the URL parameter matches a project slug in Sanity.</div>';
+        start(); return;
       }
-      renderProject(proj, allProjects, projSection);
+      // the project's portfolio decides the page's colour identity — set it before the background starts
+      const si = SECTION_INFO[section];
+      document.documentElement.classList.add(si.cls);
+      // active nav link
+      document.querySelectorAll('.rd-nav-links a').forEach(a => { if (a.textContent === si.nav) a.setAttribute('aria-current', 'page'); });
+
+      renderHero(proj, si);
+      renderBody(proj);
+      renderNav(proj, ProjectCard.collectProjects(data[section].groups), si);
+      PageChrome.measure();
+      PageChrome.reveal();
+      start();
     })
     .catch(() => {
-      document.getElementById('body-content').innerHTML =
-        '<div class="empty-body">Could not load project data from Sanity.</div>';
+      bodyEl.innerHTML = '<div class="empty-body">Could not load project data from Sanity.</div>';
+      start();
     });
 
-  /* ── render hero ────────────────────────────────────────── */
-  const SECTION_INFO = {
-    systems:  { label: 'Systems & Computation', link: 'systems.html',  thai: 'ระบบ' },
-    graphics: { label: 'Graphics & Motion',      link: 'graphics.html', thai: 'กราฟิก' }
-  };
-  function renderHero(p, section) {
+  function renderHero(p, si) {
     document.title = `${p.title} — Bam Portfolio`;
-    document.getElementById('footer-title').textContent = p.title;
-    const si = SECTION_INFO[section] || SECTION_INFO.systems;
-    const footerBack = document.getElementById('footer-back');
-    if (footerBack) { footerBack.href = si.link; footerBack.textContent = `← ${section === 'graphics' ? 'Graphics' : 'Systems'}`; }
-    const navActive = document.getElementById(section === 'graphics' ? 'nav-graphics' : 'nav-systems');
-    if (navActive) navActive.classList.add('active');
+    document.getElementById('hero-copy').innerHTML = `
+      <a href="${si.link}" class="rd-link rd-link--flush">← ${esc(si.label)}</a>
+      <div class="rd-eyebrow"><span class="rd-eyebrow-th">${si.thai}</span><span>/</span><span>${esc(si.label)}</span></div>
+      <h1 class="proj-title bg-sensitive">${esc(p.title)}</h1>
+      ${p.latin ? `<p class="proj-latin bg-sensitive">${esc(p.latin)}</p>` : ''}
+      <div class="proj-meta">
+        <div class="proj-meta-item"><span class="proj-meta-lbl">Year</span><span class="proj-meta-val">${esc(p.year || '—')}</span></div>
+        ${p.role ? `<div class="proj-meta-item"><span class="proj-meta-lbl">Role</span><span class="proj-meta-val">${esc(p.role)}</span></div>` : ''}
+      </div>
+      <p class="pj-tags">${ProjectCard.tagLine(ProjectCard.fieldOfWork(p), '/', 6)}</p>
+      <p class="pj-tools">${ProjectCard.tagLine(p.tools || [], ', ', 12)}</p>`;
 
-    // hero image
-    const imgSlot = document.getElementById('hero-img-slot');
     if (p.src) {
-      const hero = document.getElementById('hero');
-      hero.classList.add('has-img');
-      if (p.srcType === 'video') {
-        imgSlot.innerHTML = `<div class="hero-img-wrap"><video src="${p.src}" autoplay loop muted playsinline></video><div class="hero-img-overlay"></div></div>`;
-      } else {
-        imgSlot.innerHTML = `<div class="hero-img-wrap"><img src="${p.src}" alt="${p.title}"><div class="hero-img-overlay"></div></div>`;
-      }
+      document.getElementById('hero-media-slot').innerHTML = `<div class="proj-hero-media">${
+        p.srcType === 'video'
+          ? `<video src="${esc(p.src)}" autoplay loop muted playsinline></video>`
+          : `<img src="${esc(p.src)}" alt="${esc(p.title)}">`}</div>`;
     }
-
-    // hero copy
-    const copy = document.getElementById('hero-copy');
-    copy.innerHTML = `
-      <a href="${si.link}" class="hero-back">
-        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        ${si.label}
-      </a>
-      <div class="eyebrow-row">
-        <span class="eyebrow-mark">${si.thai}</span>
-        <div class="eyebrow-strokes"><span></span><span></span><span></span></div>
-        <span class="eyebrow-label">${p.cat||'Project'}</span>
-      </div>
-      <h1 class="hero-h1">${p.title}<em>${p.latin||''}</em></h1>
-      <div class="hero-meta">
-        <div class="hero-role">
-          <div class="hero-role-lbl">Year</div>
-          <div class="hero-role-txt">${p.year||'—'}</div>
-        </div>
-        ${p.role ? `<div class="hero-role">
-          <div class="hero-role-lbl">Role</div>
-          <div class="hero-role-txt">${p.role}</div>
-        </div>` : ''}
-      </div>
-      <div class="hero-tools">
-        ${(p.tools||[]).map(t=>`<span class="tool-pill">${t}</span>`).join('')}
-      </div>`;
   }
 
-  /* ── render block ───────────────────────────────────────── */
   function renderBlock(b) {
     const wide = b.wide ? 'wide' : '';
     switch (b.type) {
-
       case 'text':
-        return `<div class="block block-text ${wide} reveal">
-          <div class="block-inner">
-            ${b.heading ? `<h2 class="block-heading">${b.heading}</h2>` : ''}
-            <div class="block-body">${(b.paragraphs||[b.body||'']).map(p=>`<p>${p}</p>`).join('')}</div>
-          </div>
-        </div>`;
+        return `<div class="block block-text ${wide} reveal"><div class="block-inner">
+          ${b.heading ? `<h2 class="block-heading">${b.heading}</h2>` : ''}
+          <div class="block-body bg-sensitive">${(b.paragraphs || [b.body || '']).map(t => `<p>${t}</p>`).join('')}</div>
+        </div></div>`;
 
       case 'image':
-        return `<div class="block block-image ${wide} reveal">
-          <div class="block-inner">
-            <figure>
-              ${b.srcType==='video'
-                ? `<video src="${b.src}" autoplay loop muted playsinline></video>`
-                : `<img src="${b.src}" alt="${b.caption||''}"><`}
-              ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
-            </figure>
-          </div>
-        </div>`;
+        return `<div class="block block-image ${wide} reveal"><div class="block-inner"><figure>
+          ${b.srcType === 'video'
+            ? `<video src="${esc(b.src)}" autoplay loop muted playsinline></video>`
+            : `<img src="${esc(b.src)}" alt="${esc(b.caption || '')}">`}
+          ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
+        </figure></div></div>`;
 
-      case 'image-pair':
-        return `<div class="block block-image-pair ${wide} reveal">
-          <div class="block-inner">
-            <div class="pair-grid">
-              <figure>
-                ${b.src1Type==='video' ? `<video src="${b.src1}" autoplay loop muted playsinline></video>` : `<img src="${b.src1}" alt="${b.caption1||''}">`}
-                ${b.caption1?`<figcaption>${b.caption1}</figcaption>`:''}
-              </figure>
-              <figure>
-                ${b.src2Type==='video' ? `<video src="${b.src2}" autoplay loop muted playsinline></video>` : `<img src="${b.src2}" alt="${b.caption2||''}">`}
-                ${b.caption2?`<figcaption>${b.caption2}</figcaption>`:''}
-              </figure>
-            </div>
-          </div>
-        </div>`;
+      case 'image-pair': {
+        const fig = (src, type, cap) => `<figure>
+          ${type === 'video' ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>` : `<img src="${esc(src)}" alt="${esc(cap || '')}">`}
+          ${cap ? `<figcaption>${cap}</figcaption>` : ''}
+        </figure>`;
+        return `<div class="block block-image-pair ${wide} reveal"><div class="block-inner"><div class="pair-grid">
+          ${fig(b.src1, b.src1Type, b.caption1)}${fig(b.src2, b.src2Type, b.caption2)}
+        </div></div></div>`;
+      }
 
       case 'video': {
-        let embed = '';
-        if (b.src.includes('youtube.com')||b.src.includes('youtu.be')) {
-          const vid = b.src.match(/(?:v=|youtu\.be\/)([^&?]+)/)?.[1];
+        let embed;
+        if (/youtube\.com|youtu\.be/.test(b.src)) {
+          const vid = (b.src.match(/(?:v=|youtu\.be\/)([^&?]+)/) || [])[1];
           embed = `<iframe src="https://www.youtube.com/embed/${vid}" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
         } else if (b.src.includes('vimeo.com')) {
-          const vid = b.src.match(/vimeo\.com\/(\d+)/)?.[1];
+          const vid = (b.src.match(/vimeo\.com\/(\d+)/) || [])[1];
           embed = `<iframe src="https://player.vimeo.com/video/${vid}" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
         } else {
-          embed = `<video src="${b.src}" controls></video>`;
+          embed = `<video src="${esc(b.src)}" controls></video>`;
         }
-        return `<div class="block block-video ${wide} reveal">
-          <div class="block-inner">
-            <div class="video-wrap">${embed}</div>
-            ${b.caption?`<div class="video-caption">${b.caption}</div>`:''}
-          </div>
-        </div>`;
+        return `<div class="block block-video ${wide} reveal"><div class="block-inner">
+          <div class="video-wrap">${embed}</div>
+          ${b.caption ? `<div class="video-caption">${b.caption}</div>` : ''}
+        </div></div>`;
       }
 
       case 'pullquote':
-        return `<div class="block block-pullquote ${wide} reveal">
-          <div class="block-inner">
-            <div class="pq-text">${b.text||''}</div>
-            ${b.source?`<div class="pq-source">— ${b.source}</div>`:''}
-          </div>
-        </div>`;
+        return `<div class="block block-pullquote ${wide} reveal"><div class="block-inner">
+          <div class="pq-text">${b.text || ''}</div>
+          ${b.source ? `<div class="pq-source">— ${b.source}</div>` : ''}
+        </div></div>`;
 
       case 'divider':
-        return `<div class="block block-divider">
-          <div class="divider-inner">
-            <div class="divider-line"></div>
-            ${b.label?`<div class="divider-label">${b.label}</div><div class="divider-line"></div>`:''}
-          </div>
-        </div>`;
+        return `<div class="block block-divider"><div class="divider-inner">
+          <div class="divider-line"></div>
+          ${b.label ? `<div class="divider-label">${b.label}</div><div class="divider-line"></div>` : ''}
+        </div></div>`;
 
       case 'stats': {
-        const cols = (b.stats||[]).length;
-        return `<div class="block block-stats ${wide} reveal">
-          <div class="block-inner">
-            <div class="stats-row" style="grid-template-columns:repeat(${cols},1fr)">
-              ${(b.stats||[]).map(s=>`<div class="stat-cell"><div class="stat-n">${s.value}</div><div class="stat-l">${s.label}</div></div>`).join('')}
-            </div>
+        const cols = (b.stats || []).length;
+        return `<div class="block block-stats ${wide} reveal"><div class="block-inner">
+          <div class="stats-row" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">
+            ${(b.stats || []).map(s => `<div class="stat-cell"><div class="stat-n">${s.value}</div><div class="stat-l">${s.label}</div></div>`).join('')}
           </div>
-        </div>`;
+        </div></div>`;
       }
 
       default: return '';
     }
   }
 
-  /* ── render full page ───────────────────────────────────── */
-  function renderProject(proj, allProjects, section) {
-    renderHero(proj, section);
-
-    const bodyEl = document.getElementById('body-content');
-    const blocks = proj.blocks || [];
-
-    if (blocks.length === 0) {
-      bodyEl.innerHTML = `<div class="empty-body">
-        No content blocks yet. Add some in the Sanity Studio.
-      </div>`;
-    } else {
-      bodyEl.innerHTML = blocks.map(b => renderBlock(b)).join('');
-    }
-
-    // prev / next
-    const idx = allProjects.findIndex(p => p.id === proj.id);
-    const prev = allProjects[idx - 1];
-    const next = allProjects[idx + 1];
-    document.getElementById('proj-nav').innerHTML = `
-      ${prev
-        ? `<a href="project-template.html?id=${prev.id}" class="proj-nav-cell prev">
-            <span class="proj-nav-dir">← Previous</span>
-            <span class="proj-nav-title">${prev.title}</span>
-            <span class="proj-nav-latin">${prev.latin||''}</span>
-           </a>`
-        : `<a href="systems.html" class="proj-nav-cell prev">
-            <span class="proj-nav-dir">← Back</span>
-            <span class="proj-nav-title">Systems & Computation</span>
-           </a>`}
-      ${next
-        ? `<a href="project-template.html?id=${next.id}" class="proj-nav-cell next">
-            <span class="proj-nav-dir">Next →</span>
-            <span class="proj-nav-title">${next.title}</span>
-            <span class="proj-nav-latin">${next.latin||''}</span>
-           </a>`
-        : `<a href="index.html" class="proj-nav-cell next">
-            <span class="proj-nav-dir">Next →</span>
-            <span class="proj-nav-title">Back to homepage</span>
-           </a>`}`;
-
-    // reveal observer
-    const obs = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:.1});
-    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+  function renderBody(p) {
+    const blocks = p.blocks || [];
+    bodyEl.innerHTML = blocks.length
+      ? blocks.map(renderBlock).join('')
+      : '<div class="empty-body">No content blocks yet. Add some in the Sanity Studio.</div>';
   }
 
+  // previous / next within the same portfolio, in the same newest→oldest order as its project grid
+  function renderNav(p, list, si) {
+    const i = list.findIndex(x => x.id === p.id);
+    const prev = i > 0 ? list[i - 1] : null;
+    const next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
+    const cell = (cls, dir, title, latin, href) => `<a href="${esc(href)}" class="proj-nav-cell ${cls}">
+      <span class="proj-nav-dir">${dir}</span><span class="proj-nav-title">${esc(title)}</span>${latin ? `<span class="proj-nav-latin">${esc(latin)}</span>` : ''}</a>`;
+    const hrefOf = x => `project-template.html?id=${encodeURIComponent(x.id)}`;
+    document.getElementById('proj-nav').innerHTML =
+      (prev ? cell('prev', '← Newer', prev.title, prev.latin, hrefOf(prev)) : cell('prev', '← Back', si.label, '', si.link)) +
+      (next ? cell('next', 'Older →', next.title, next.latin, hrefOf(next)) : cell('next', 'Next →', 'Back to homepage', '', 'index.html'));
+  }
 })();
 </script>
 
-<!-- ╔═══════════════════════════════════════════════════════════════╗
-     ║  C. NAV SCROLL + CURSOR                                      ║
-     ╚═══════════════════════════════════════════════════════════════╝ -->
-<script>
-(function(){
-  const fill=document.getElementById('progress-fill');
-  function updateNav(){
-    const m=document.documentElement.scrollHeight-window.innerHeight;
-    const s=m>0?Math.min(window.scrollY/m,1):0;
-    if(fill)fill.style.width=(s*100)+'%';
-  }
-  updateNav();
-  window.addEventListener('scroll',updateNav,{passive:true});
-  const dot=document.querySelector('.cur-dot'),ring=document.querySelector('.cur-ring');
-  let rx=0,ry=0,cx=0,cy=0;
-  document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;dot.style.left=cx+'px';dot.style.top=cy+'px';});
-  (function loop(){rx+=(cx-rx)*.1;ry+=(cy-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
-})();
-</script>
 </body>
 </html>
