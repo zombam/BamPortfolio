@@ -234,7 +234,9 @@ async function videoMedia(ccv) {
 let k = 0
 const key = () => `old${(k++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const looksLikeHeading = (m) =>
-  m.isSub || (!m.text.includes('\n') && m.text.length <= 60 && !/[.?!:]$/.test(m.text))
+  !m.text.includes('\n') &&
+  !/\(https?:/.test(m.text) && // a link line reads better in the body
+  (m.isSub ? m.text.length <= 80 : m.text.length <= 60 && !/[.?!:]$/.test(m.text))
 const isToolsHeading = (t) => /^tools\s*(&|and)\s*tech/i.test(t)
 const toolsFrom = (t) =>
   t
@@ -304,13 +306,14 @@ const shortOf = (desc) => {
 // ---------------------------------------------------------------------------
 async function run() {
   console.log(DRY ? '— DRY RUN: nothing will be uploaded or written —' : '— IMPORTING —')
+  const NOT_DRAFT = `!(_id in path("drafts.**"))`
   const existing = await client.fetch(
-    `*[_type=="project"]{_id,"slug":slug.current,"blocks":count(blocks),tools,"fow":count(fieldOfWork),title}`,
+    `*[_type=="project" && ${NOT_DRAFT}]{_id,"slug":slug.current,"blocks":count(blocks),tools,"fow":count(fieldOfWork),title}`,
   )
   const bySlug = Object.fromEntries(existing.map((p) => [p.slug, p]))
-  const fowDocs = await client.fetch(`*[_type=="fieldOfWork"]{_id,title}`)
+  const fowDocs = await client.fetch(`*[_type=="fieldOfWork" && ${NOT_DRAFT}]{_id,title}`)
   const fowId = Object.fromEntries(fowDocs.map((f) => [f.title.toLowerCase(), f._id]))
-  const groups = await client.fetch(`*[_type=="projectGroup"]{_id,portfolio,"refs":projects[]._ref,"slugs":projects[]->slug.current}`)
+  const groups = await client.fetch(`*[_type=="projectGroup" && ${NOT_DRAFT}]{_id,portfolio,"refs":projects[]._ref,"slugs":projects[]->slug.current}`)
   const groupFor = {
     design: groups.find((g) => g.portfolio === 'graphics' && (g.slugs || []).includes('graphic-design-archive')),
     video: groups.find((g) => g.portfolio === 'graphics' && (g.slugs || []).includes('videography-archive')),
