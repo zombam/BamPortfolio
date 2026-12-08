@@ -22,9 +22,9 @@ window.ProjectCard = (function () {
     const alt = esc(p.alt || p.title || '');
     if (p.srcType === 'video') return `<video src="${esc(p.src)}" muted loop playsinline preload="metadata"></video>`;
     if (p.srcType === 'gif') {
-      return `<img class="gif-real" ${imgAttrs(p.src, sizes)} alt="" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
+      return `<img class="gif-real" ${imgAttrs(p.src, sizes)} alt="${alt}" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
     }
-    return `<img ${imgAttrs(p.src, sizes)} alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+    return `<img ${imgAttrs(p.src, sizes)} alt="${alt}" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
   }
 
   // ── Responsive images from Sanity's image CDN ──
@@ -56,9 +56,6 @@ window.ProjectCard = (function () {
     const sz = typeof sizes === 'string' ? (SIZES[sizes] || sizes) : SIZES.card;
     const set = WIDTHS.map(w => `${imgUrl(src, w)} ${w}w`).join(', ');
     return `src="${esc(imgUrl(src, 1200))}" srcset="${esc(set)}" sizes="${esc(sz)}"`;
-      return `<img class="gif-real" src="${esc(p.src)}" alt="${alt}" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
-    }
-    return `<img src="${esc(p.src)}" alt="${alt}" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
   }
 
   // A project's own Field of work categories only (pipe-joinable for a
