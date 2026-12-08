@@ -194,6 +194,13 @@ Change these to retheme the OLD canvas-2D aurora background without touching JS.
 ## CV downloads
 `about.html`'s `#cv-strip` links to `media/NatchaWatcharawittayakul-CV-CreativeTechnologist.pdf` and `media/NatchaWatcharawittayakul-CV-FrontEndDesigner.pdf`. To update a CV, replace the file at the same path. They are Figma exports, losslessly shrunk with pypdf (`compress_content_streams` + `compress_identical_objects`); Ghostscript makes them smaller but garbles the text layer (Figma's Type 3 glyphs), so don't use it.
 
+## SEO + link previews
+- Every page's `<head>` carries a `<meta name="description">`, `<link rel="canonical">`, favicon links, and Open Graph + Twitter tags. All absolute URLs assume the live site is **`https://zombam.github.io/BamPortfolio/`** — if the site moves to a custom domain, search-replace that prefix in every `.html`, `robots.txt`, `sitemap.xml` and `project-template.html`'s `setMeta()`.
+- Social crawlers (WhatsApp, LinkedIn, iMessage, X…) don't run JavaScript, so a shared link always shows the page's **static** `<head>` values. `project-template.html`'s `setMeta()` swaps in the project's title/description/canonical after the data loads — Google sees that, link previews show the generic "Project" defaults. Per-project previews would need one static HTML file per project.
+- Share image: `media/meta/og-image.jpg` (1200×630). Favicons: `favicon.ico` (root), `media/meta/favicon.svg`, `media/meta/apple-touch-icon.png`, `media/meta/favicon-32.png`.
+- `sitemap.xml` lists the static pages only (project pages are found through links). Add a page there when you add one. `hero-shader.html` is an experiment page: `noindex`, not in the sitemap.
+- `robots.txt` only takes effect at a domain's root, so on `zombam.github.io/BamPortfolio/` crawlers ignore it — it's there for a future custom domain. Submit `sitemap.xml` in Google Search Console instead.
+
 ## Git / GitHub
 - `sanity/node_modules/`, `sanity/.env`, and `sanity/.sanity/` (local dev cache) are gitignored — everything else in `sanity/` (schema, config, migration script) is tracked.
 - Repo: BamPortfolio (public, for GitHub Pages).
