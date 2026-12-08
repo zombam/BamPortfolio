@@ -12,7 +12,7 @@ python3 serve.py       # or: python3 serve.py 8000
 
 ### No-cache local server (`serve.py`)
 Plain `python3 -m http.server` sends no `Cache-Control`/`Expires` headers at all, so browsers apply their own "heuristic caching" — and it turned out to be aggressive enough to keep serving a stale copy of `shared.css`, or even a stale copy of the **HTML document itself**, through a plain reload (not just an unmodified tab — a brand-new tab, freshly navigated, hit the same stale cache, since HTTP cache is shared per-origin across the whole browser profile, not per-tab). This looked exactly like a real styling regression (cards rendering as unstyled stacked text) when the actual files on disk were already correct — confirmed by fetching the file directly with `cache: 'no-store'` and seeing correct content, while the page's own loaded stylesheet/DOM did not match it. A real hard-refresh (Cmd/Ctrl+Shift+R) fixes it for one page load; `serve.py` fixes it at the source so a normal reload is always enough. If a change "isn't showing up" at all (not even partially) during local testing, suspect this before assuming the code is broken — try fetching the file directly with cache disabled, or just restart the server with `serve.py` if it's still running the plain `http.server` command.
-- Every `<link rel="stylesheet" href="css/shared.css?v=5">` across the pages also carries a `?v=N` cache-busting query string (currently **5** for `shared.css`, **2** for `css/page.css`), as a second line of defence (mainly for anyone using plain `http.server`, or in case a real hosting provider's CDN caches aggressively later). **Bump this `?v=N` in every page that references the file whenever `shared.css` / `page.css` changes** — search all `.html` files for `shared.css?v=` / `page.css?v=` and increment together, or the version strings drift and stop meaning anything. `js/*.js` files carry no version string (the no-cache dev server makes it unnecessary locally; add one if a CDN ever caches them).
+- Every `<link rel="stylesheet" href="css/shared.css?v=6">` across the pages also carries a `?v=N` cache-busting query string (currently **6** for `shared.css`, **2** for `css/page.css`), as a second line of defence (mainly for anyone using plain `http.server`, or in case a real hosting provider's CDN caches aggressively later). **Bump this `?v=N` in every page that references the file whenever `shared.css` / `page.css` changes** — search all `.html` files for `shared.css?v=` / `page.css?v=` and increment together, or the version strings drift and stop meaning anything. `js/*.js` files carry no version string (the no-cache dev server makes it unnecessary locally; add one if a CDN ever caches them).
 
 ## Key files
 | File | Purpose |
@@ -138,7 +138,7 @@ Figma file `SkCP2Vr1Itfttmx0V2X1Vv` (PortfolioWebsite), artboard **"Claude look 
 A page is now just its **content**. Skeleton (see `systems.html`, ~90 lines, as the reference):
 ```html
 <html class="aurora-depth aurora-emerald">          <!-- identity: aurora-emerald (systems), aurora-coral (graphics), none = blue (about, homepage) -->
-<link css/shared.css?v=5> <link css/page.css?v=2>
+<link css/shared.css?v=6> <link css/page.css?v=2>
 <body data-page="systems">                          <!-- highlights the nav link; use systems|graphics|about, omit for none -->
   <div class="page">
     <section id="hero" data-zone="Surface"> …hero… </section>
