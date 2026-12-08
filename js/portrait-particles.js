@@ -17,7 +17,7 @@
   if (!fig || !img) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PITCH = 4;          // CSS px between dot centres
+  const PITCH = 3;          // CSS px between dot centres (smaller = finer detail, more dots)
   const REPEL = 70;         // CSS px cursor radius
   const TINT_STEPS = 24;    // colour strings are cached per tint step
 
@@ -107,7 +107,7 @@
     ctx.clearRect(0, 0, W, H);
     for (const p of P) {
       let ax = (p.hx - p.x) * .045, ay = (p.hy - p.y) * .045;
-      if (!reduced) { ax += Math.sin(t * .8 + p.ph) * .05 * d; ay += Math.cos(t * .7 + p.ph) * .05 * d; }
+      if (!reduced) { ax += Math.sin(t * .8 + p.ph) * .03 * d; ay += Math.cos(t * .7 + p.ph) * .03 * d; }
       const dx = p.x - m.x, dy = p.y - m.y, q = dx * dx + dy * dy;
       if (m.on > .01 && q < R2) { const f = (1 - q / R2) * 4.5 * d * m.on / Math.sqrt(q + 1); ax += dx * f; ay += dy * f; }
       p.vx = (p.vx + ax) * .82; p.vy = (p.vy + ay) * .82;
