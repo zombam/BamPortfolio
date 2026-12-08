@@ -15,13 +15,50 @@ window.ProjectCard = (function () {
   // top of it; the canvas is what's visible at rest, and fades out on
   // hover to reveal the actual (playing) gif underneath. See wireMedia()
   // for the paint step — it needs the element in the DOM first.
-  function mediaEl(p) {
+  function mediaEl(p, sizes) {
     if (!p.src) return '';
+    // Alt text: the Studio's "Alt text" field on the hero media if filled in,
+    // otherwise the project title, so no project image is ever unlabelled.
+    const alt = esc(p.alt || p.title || '');
     if (p.srcType === 'video') return `<video src="${esc(p.src)}" muted loop playsinline preload="metadata"></video>`;
     if (p.srcType === 'gif') {
-      return `<img class="gif-real" src="${esc(p.src)}" alt="" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
+      return `<img class="gif-real" ${imgAttrs(p.src, sizes)} alt="" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
     }
-    return `<img src="${esc(p.src)}" alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+    return `<img ${imgAttrs(p.src, sizes)} alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+  }
+
+  // ── Responsive images from Sanity's image CDN ──
+  // Sanity serves the ORIGINAL upload at asset->url (a 1–2 MB PNG, or a
+  // 17 MB GIF, for a card that's ~600px wide). Its CDN resizes on the fly
+  // from URL params, so we ask for several widths and let the browser pick
+  // via srcset/sizes. fit=max never upscales past the original; auto=format
+  // serves WebP/AVIF where supported — animated GIFs come back as animated
+  // WebP (still animated, ~3–10× smaller), so the gif poster canvas trick
+  // in wireMedia() works unchanged. Non-Sanity URLs pass through untouched.
+  const SANITY_IMG = /^https:\/\/cdn\.sanity\.io\/images\//;
+  const WIDTHS = [400, 600, 800, 1200, 1600, 2000];
+  // Slot widths, as `sizes` strings (slightly generous upper bounds — the
+  // page padding is ignored). Under 700px every grid is one column.
+  const SIZES = {
+    card: '(max-width: 700px) 100vw, 50vw',    // index.html's 2-column grid
+    card3: '(max-width: 700px) 100vw, 34vw',   // systems/graphics 3-column grid
+    feat: '(max-width: 900px) 100vw, 50vw',
+    full: '100vw',
+  };
+  function imgUrl(src, w) {
+    if (!src || !SANITY_IMG.test(src)) return src;
+    return `${src}${src.includes('?') ? '&' : '?'}w=${w}&fit=max&auto=format`;
+  }
+  // `src="…" srcset="…" sizes="…"` for an <img>. `sizes` is a SIZES key
+  // or a literal sizes string; defaults to the card slot.
+  function imgAttrs(src, sizes) {
+    if (!src || !SANITY_IMG.test(src)) return `src="${esc(src)}"`;
+    const sz = typeof sizes === 'string' ? (SIZES[sizes] || sizes) : SIZES.card;
+    const set = WIDTHS.map(w => `${imgUrl(src, w)} ${w}w`).join(', ');
+    return `src="${esc(imgUrl(src, 1200))}" srcset="${esc(set)}" sizes="${esc(sz)}"`;
+      return `<img class="gif-real" src="${esc(p.src)}" alt="${alt}" onerror="this.parentElement.classList.remove('has-media');if(this.nextElementSibling)this.nextElementSibling.remove();this.remove()"><canvas class="gif-poster" aria-hidden="true"></canvas>`;
+    }
+    return `<img src="${esc(p.src)}" alt="${alt}" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
   }
 
   // A project's own Field of work categories only (pipe-joinable for a
@@ -40,11 +77,13 @@ window.ProjectCard = (function () {
     return list.slice(0, max || 3).map(t => `<span>${esc(t)}</span>`).join(`<span>${esc(sep)}</span>`);
   }
 
-  function cardHTML(p) {
+  // `sizes` (optional) is the image slot — see SIZES; defaults to 'card'.
+  // Safe to pass straight to Array.map (a numeric index is ignored).
+  function cardHTML(p, sizes) {
     const link = p.link || `project-template.html?id=${encodeURIComponent(p.id || '')}`;
     const external = /^https?:\/\//.test(link);
     return `<a class="pj" href="${esc(link)}" ${external ? 'target="_blank" rel="noopener"' : ''} data-field="${esc(fieldOfWork(p).join('|'))}">
-      <div class="pj-media${p.src ? ' has-media' : ''}">${mediaEl(p)}</div>
+      <div class="pj-media${p.src ? ' has-media' : ''}">${mediaEl(p, typeof sizes === 'string' ? sizes : 'card')}</div>
       <div class="pj-info">
         <p class="pj-tags">${tagLine(fieldOfWork(p))}</p>
         <h3 class="pj-title"><span class="pj-title-wrap">${esc(p.title)}<span class="rd-ic rd-ic--arrow18 pj-title-ic" aria-hidden="true"></span></span></h3>
@@ -63,7 +102,7 @@ window.ProjectCard = (function () {
     const link = f.link || `project-template.html?id=${encodeURIComponent(f.id || '')}`;
     const external = /^https?:\/\//.test(link);
     return `<a class="feat-card" href="${esc(link)}" ${external ? 'target="_blank" rel="noopener"' : ''}>
-      <div class="feat-media${f.src ? ' has-media' : ''}">${mediaEl(f)}</div>
+      <div class="feat-media${f.src ? ' has-media' : ''}">${mediaEl(f, 'feat')}</div>
       <div class="feat-info">
         <p class="pj-tags">${tagLine(fieldOfWork(f))}</p>
         <h3 class="pj-title"><span class="pj-title-wrap">${esc(f.title)}<span class="rd-ic rd-ic--arrow18 pj-title-ic" aria-hidden="true"></span></span></h3>
@@ -128,7 +167,7 @@ window.ProjectCard = (function () {
     const projects = collectProjects(groups);
     if (!projects.length) { grid.innerHTML = '<p class="empty-note">Projects are on their way.</p>'; return projects; }
     bar.innerHTML = filterBarHTML(projects);
-    grid.innerHTML = projects.map(cardHTML).join('');
+    grid.innerHTML = projects.map(p => cardHTML(p, 'card3')).join('');
     wireMedia(grid);
     wireFilter(bar, grid);
     return projects;
@@ -171,5 +210,5 @@ window.ProjectCard = (function () {
     });
   }
 
-  return { esc, mediaEl, fieldOfWork, tagLine, cardHTML, featHTML, renderFeatured, collectProjects, renderProjects, wireMedia };
+  return { esc, mediaEl, imgUrl, imgAttrs, fieldOfWork, tagLine, cardHTML, featHTML, renderFeatured, collectProjects, renderProjects, wireMedia };
 })();

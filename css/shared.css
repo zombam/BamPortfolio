@@ -3,7 +3,11 @@
    graphics, project-hand, project-template). This is the ONE place
    to adjust font sizes and colours for the whole site.
 ═══════════════════════════════════════════════════════════════════ */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
+/* Web fonts are NOT @imported here (an @import inside a stylesheet is
+   render-blocking and can't start downloading until this file has loaded).
+   Each page loads the Google Fonts it needs itself, with <link rel="preconnect">
+   + <link rel="stylesheet"> in its <head>. Cormorant Garamond is only loaded by
+   project-hand.html, the one page still on the old Iridophore look. */
 
 /* ╔═══════════════════════════════════════════════════════════════╗
    ║  TYPE SCALE — used by every page. Change a value here and it  ║
