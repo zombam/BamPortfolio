@@ -23,8 +23,6 @@
 <meta name="twitter:title" content="Project — Natcha (Bam) Watcharawittayakul">
 <meta name="twitter:description" content="A project by Natcha (Bam) Watcharawittayakul, London-based Creative Technologist and Motion Designer.">
 <meta name="twitter:image" content="https://zombam.github.io/BamPortfolio/media/meta/og-image.jpg">
-<link rel="stylesheet" href="css/shared.css?v=5">
-<title>Project — Bam Portfolio</title>
 <link rel="stylesheet" href="css/shared.css?v=6">
 <link rel="stylesheet" href="css/page.css?v=2">
 <link rel="stylesheet" href="css/video-player.css?v=1">
@@ -192,7 +190,7 @@
       document.getElementById('hero-media-slot').innerHTML = `<div class="proj-hero-media">${
         p.srcType === 'video'
           ? `<video src="${esc(p.src)}" data-vp muted loop playsinline></video>`
-          : `<img ${ProjectCard.imgAttrs(p.src, 'full')} alt="${esc(p.title)}">`}</div>`;
+          : `<img ${ProjectCard.imgAttrs(p.src, 'full')} alt="${esc(p.alt || p.title)}">`}</div>`;
     }
   }
 
@@ -209,13 +207,13 @@
         return `<div class="block block-image ${wide} reveal"><div class="block-inner"><figure>
           ${b.srcType === 'video'
             ? `<video src="${esc(b.src)}" data-vp muted loop playsinline></video>`
-            : `<img ${ProjectCard.imgAttrs(b.src, 'full')} alt="${esc(b.caption || '')}" loading="lazy">`}
+            : `<img ${ProjectCard.imgAttrs(b.src, 'full')} alt="${esc(b.alt || b.caption || '')}" loading="lazy">`}
           ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
         </figure></div></div>`;
 
       case 'image-pair': {
-        const fig = (src, type, cap) => `<figure>
-          ${type === 'video' ? `<video src="${esc(src)}" data-vp muted loop playsinline></video>` : `<img ${ProjectCard.imgAttrs(src, '(max-width: 768px) 100vw, 50vw')} alt="${esc(cap || '')}" loading="lazy">`}
+        const fig = (src, type, cap, alt) => `<figure>
+          ${type === 'video' ? `<video src="${esc(src)}" data-vp muted loop playsinline></video>` : `<img ${ProjectCard.imgAttrs(src, '(max-width: 768px) 100vw, 50vw')} alt="${esc(alt || cap || '')}" loading="lazy">`}
           ${cap ? `<figcaption>${cap}</figcaption>` : ''}
         </figure>`;
         return `<div class="block block-image-pair ${wide} reveal"><div class="block-inner"><div class="pair-grid">
