@@ -9,6 +9,6 @@
    While empty, the Send button opens the visitor's mail app instead.
    ════════════════════════════════════════════════════════════════ */
 window.SITE_CONFIG = {
-  WEB3FORMS_KEY: '',                                // ← paste your access key here
+  WEB3FORMS_KEY: '23addc01-9bc4-4f3d-a740-f5bcbbdaf1ce',                                // ← paste your access key here
   CONTACT_EMAIL: 'n.watcharawittayakul@icloud.com'
 };
