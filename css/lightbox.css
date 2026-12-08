@@ -1,0 +1,117 @@
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  LIGHTBOX — full-size image viewer for project pages           ║
+   ║  Markup comes from js/lightbox.js (Lightbox.enhance).          ║
+   ║  Accent follows the page identity via --rd-blue / -rgb, so it  ║
+   ║  is emerald on Systems projects and coral on Graphics ones.    ║
+   ╚═══════════════════════════════════════════════════════════════╝ */
+
+/* ── the clickable image on the page ── */
+.lb-trigger {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; margin: 0;
+  background: none; color: inherit; font: inherit; text-align: left; overflow: hidden;
+}
+.lb-trigger img { transition: scale .6s cubic-bezier(.23,1,.32,1); }
+.lb-trigger:hover img, .lb-trigger:focus-visible img { scale: 1.025; }
+.lb-hint {
+  position: absolute; right: 10px; bottom: 10px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: rgba(255,255,255,0.92); color: var(--rd-blue);
+  font-family: var(--font-rd-mono); font-weight: 400; font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; line-height: 1;
+  opacity: 0; translate: 0 4px; transition: opacity .3s ease, translate .3s ease;
+  pointer-events: none;
+}
+.lb-trigger:hover .lb-hint, .lb-trigger:focus-visible .lb-hint { opacity: 1; translate: 0 0; }
+@media (hover: none) { .lb-hint { opacity: 1; translate: 0 0; padding: 6px; } .lb-hint { font-size: 0; gap: 0; } }
+.lb-plus, .lb-x { position: relative; display: inline-block; width: 10px; height: 10px; flex: none; }
+.lb-plus::before, .lb-plus::after, .lb-x::before, .lb-x::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 100%; height: 1px;
+  background: currentColor; translate: -50% -50%;
+}
+.lb-plus::after { rotate: 90deg; }
+.lb-x::before { rotate: 45deg; width: 130%; }
+.lb-x::after  { rotate: -45deg; width: 130%; }
+.lb-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── the viewer ── */
+.lb {
+  position: fixed; inset: 0; z-index: 9000;   /* above nav/meter, below the custom cursor (9997+) */
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: rgba(255,255,255,0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  color: var(--rd-black);
+  font-family: var(--font-rd-mono);
+  opacity: 0; transition: opacity .25s ease;
+  overscroll-behavior: contain;
+}
+.lb[hidden] { display: none; }
+.lb.is-open { opacity: 1; }
+
+.lb-top {
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--rd-nav-h); padding: 0 var(--rd-inset, 20px);
+}
+.lb-count {
+  font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); color: var(--rd-ink-soft);
+}
+
+.lb-stage {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); align-items: center;
+  gap: var(--rd-gap-sm); padding: 0 var(--rd-inset, 20px) var(--rd-gap-md);
+  min-height: 0;
+  touch-action: pinch-zoom;   /* one finger = our swipe, two fingers = the browser's zoom */
+}
+.lb-fig {
+  grid-column: 2; margin: 0; min-height: 0; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--rd-gap-sm);
+}
+.lb-img {
+  display: block; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; user-select: none; -webkit-user-drag: none;
+  box-shadow: 0 30px 60px -30px rgba(var(--rd-blue-rgb), 0.35);
+  scale: .97; transition: scale .4s cubic-bezier(.23,1,.32,1), translate .3s cubic-bezier(.23,1,.32,1), filter .3s ease;
+}
+.lb.is-open .lb-img { scale: 1; }
+.lb-fig.has-cap .lb-img { max-height: calc(100% - 4.5em - var(--rd-gap-sm)); }   /* leave room for up to 3 caption lines */
+.lb-img.is-loading { filter: blur(2px); }
+.lb-cap {
+  flex: none; max-width: 70ch; text-align: center;
+  font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); text-transform: uppercase;
+  line-height: 1.5; color: var(--rd-ink-soft);
+}
+.lb-cap[hidden] { display: none; }
+
+/* buttons: the mono uppercase link style of the redesign, accent colour, underline on hover */
+.lb-btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 0;
+  background: none; border: 0; border-bottom: 1px solid transparent; color: var(--rd-blue);
+  font-family: var(--font-rd-mono); font-weight: 400; font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase; line-height: 1;
+  transition: color .25s ease, border-color .25s ease;
+}
+.lb-btn:hover, .lb-btn:focus-visible { color: var(--rd-black); border-bottom-color: currentColor; }
+.lb-btn[hidden] { display: none; }
+.lb-prev { grid-column: 1; }
+.lb-next { grid-column: 3; }
+
+/* phones: arrows move under the picture so it gets the full width */
+@media (max-width: 700px) {
+  .lb-stage { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: var(--rd-gap-sm); }
+  .lb-fig { grid-column: 1 / -1; grid-row: 1; }
+  .lb-prev { grid-column: 1; grid-row: 2; justify-self: start; }
+  .lb-next { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+
+/* while open: no page scroll, and the custom cursor stays in the accent colour
+   even if the page behind has switched to its night (white-cursor) theme */
+:root.lb-open { overflow: hidden; }
+:root.lb-open .cur-dot { background: var(--rd-blue); }
+:root.lb-open .cur-ring { border-color: rgba(var(--rd-blue-rgb), 0.45); }
+:root.lb-open .cur-label { color: var(--rd-blue); }
+@media (hover: hover) and (pointer: fine) { .lb, .lb button { cursor: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lb, .lb-img, .lb-trigger img, .lb-hint { transition: none; }
+  .lb-img { scale: 1; }
+  .lb-trigger:hover img, .lb-trigger:focus-visible img { scale: none; }
+}

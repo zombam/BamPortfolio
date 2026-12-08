@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/shared.css?v=6">
 <link rel="stylesheet" href="css/page.css?v=2">
 <link rel="stylesheet" href="css/video-player.css?v=1">
+<link rel="stylesheet" href="css/lightbox.css?v=1">
 
 <!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,6 +102,7 @@
 <script src="js/sanity-data.js"></script>
 <script src="js/project-card.js"></script>
 <script src="js/video-player.js"></script>
+<script src="js/lightbox.js"></script>
 <!-- data-defer-bg: this page picks its colour identity (emerald for Systems, coral for Graphics) AFTER loading the project, so the background must wait -->
 <script src="js/page-chrome.js" data-defer-bg></script>
 
@@ -145,6 +147,7 @@
       renderBody(proj);
       renderNav(proj, ProjectCard.collectProjects(data[section].groups), si);
       VideoPlayer.enhance(document.querySelector('.page'));   // autoplay + pause + draggable timeline
+      Lightbox.enhance(bodyEl);                                // image-pair images open full size
       PageChrome.measure();
       PageChrome.reveal();
       start();
