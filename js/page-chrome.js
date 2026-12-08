@@ -24,7 +24,7 @@
      PageChrome.startBackground() when ready (project-template.html does).
 
    WHAT'S CONFIGURABLE IN ONE PLACE: nav links (NAV), footer (FOOTER),
-   the shared sections (PARTIALS), the contact form key (WEB3FORMS_KEY). */
+   the shared sections (PARTIALS), the contact form key lives in js/site-config.js. */
 (function () {
   'use strict';
 
@@ -32,8 +32,9 @@
   const deferBg = !!(script && script.hasAttribute('data-defer-bg'));
 
   /* ── content you may want to edit ─────────────────────────────── */
-  const WEB3FORMS_KEY = '';   // ← paste your Web3Forms access key here — ONE key for every page that uses this file (index.html still has its own). While empty the Send button opens the visitor's mail app instead.
-  const TO_EMAIL = 'n.watcharawittayakul@icloud.com';
+  const CFG = window.SITE_CONFIG || {};   // the Web3Forms key + contact email live in js/site-config.js (shared with index.html)
+  const WEB3FORMS_KEY = CFG.WEB3FORMS_KEY || '';
+  const TO_EMAIL = CFG.CONTACT_EMAIL || 'n.watcharawittayakul@icloud.com';
 
   const NAV = [
     ['systems',  'systems.html',  'Systems'],
