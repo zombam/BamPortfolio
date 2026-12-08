@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Project — Bam Portfolio</title>
-<link rel="stylesheet" href="css/shared.css?v=5">
+<link rel="stylesheet" href="css/shared.css?v=6">
 <link rel="stylesheet" href="css/page.css?v=2">
 <link rel="stylesheet" href="css/video-player.css?v=1">
 
@@ -179,7 +179,7 @@
           ${cap ? `<figcaption>${cap}</figcaption>` : ''}
         </figure>`;
         return `<div class="block block-image-pair ${wide} reveal"><div class="block-inner"><div class="pair-grid">
-          ${fig(b.src1, b.src1Type, b.caption1)}${fig(b.src2, b.src2Type, b.caption2)}
+          ${fig(b.src1, b.src1Type, b.caption1, b.alt1)}${fig(b.src2, b.src2Type, b.caption2, b.alt2)}
         </div></div></div>`;
       }
 
