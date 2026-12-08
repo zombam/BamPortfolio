@@ -27,6 +27,13 @@ export default defineType({
       hidden: ({parent}) => parent?.mediaType !== 'video',
     }),
     defineField({
+      name: 'alt',
+      title: 'Alt text',
+      type: 'string',
+      description: 'Describes the image for screen readers and when it fails to load, e.g. "Hand-shaped sculpture lit in blue". Leave blank to fall back to the project title (or the caption, inside a project page).',
+      hidden: ({parent}) => parent?.mediaType === 'video',
+    }),
+    defineField({
       name: 'caption',
       title: 'Caption',
       type: 'string',

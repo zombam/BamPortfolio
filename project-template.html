@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Project — Bam Portfolio</title>
-<link rel="stylesheet" href="css/shared.css?v=5">
+<link rel="stylesheet" href="css/shared.css?v=6">
 <link rel="stylesheet" href="css/page.css?v=2">
 
 <!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
@@ -149,7 +149,7 @@
       document.getElementById('hero-media-slot').innerHTML = `<div class="proj-hero-media">${
         p.srcType === 'video'
           ? `<video src="${esc(p.src)}" autoplay loop muted playsinline></video>`
-          : `<img src="${esc(p.src)}" alt="${esc(p.title)}">`}</div>`;
+          : `<img src="${esc(p.src)}" alt="${esc(p.alt || p.title)}">`}</div>`;
     }
   }
 
@@ -166,17 +166,17 @@
         return `<div class="block block-image ${wide} reveal"><div class="block-inner"><figure>
           ${b.srcType === 'video'
             ? `<video src="${esc(b.src)}" autoplay loop muted playsinline></video>`
-            : `<img src="${esc(b.src)}" alt="${esc(b.caption || '')}">`}
+            : `<img src="${esc(b.src)}" alt="${esc(b.alt || b.caption || '')}">`}
           ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
         </figure></div></div>`;
 
       case 'image-pair': {
-        const fig = (src, type, cap) => `<figure>
-          ${type === 'video' ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>` : `<img src="${esc(src)}" alt="${esc(cap || '')}">`}
+        const fig = (src, type, cap, alt) => `<figure>
+          ${type === 'video' ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>` : `<img src="${esc(src)}" alt="${esc(alt || cap || '')}">`}
           ${cap ? `<figcaption>${cap}</figcaption>` : ''}
         </figure>`;
         return `<div class="block block-image-pair ${wide} reveal"><div class="block-inner"><div class="pair-grid">
-          ${fig(b.src1, b.src1Type, b.caption1)}${fig(b.src2, b.src2Type, b.caption2)}
+          ${fig(b.src1, b.src1Type, b.caption1, b.alt1)}${fig(b.src2, b.src2Type, b.caption2, b.alt2)}
         </div></div></div>`;
       }
 
