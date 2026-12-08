@@ -656,7 +656,7 @@ section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-d
     if (it.src) {
       media = it.type === 'video'
         ? `<video src="${esc(it.src)}" poster="${esc(it.thumb || '')}" autoplay loop muted playsinline></video>`
-        : `<img src="${esc(it.src)}" alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+        : `<img ${ProjectCard.imgAttrs(it.src, '(max-width: 700px) 100vw, 34vw')} alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
     }
     return `<article class="wip-card">
       <div class="wip-media${it.src ? ' has-media' : ''}">${media}</div>
