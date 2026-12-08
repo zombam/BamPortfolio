@@ -286,7 +286,7 @@
       requestAnimationFrame(loop);
     })();
 
-    const onLink = el => !!(el && el.closest && el.closest('a[href], button'));
+    const onLink = el => !!(el && el.closest && el.closest('a[href], button, [role="slider"]'));
     document.addEventListener('mouseover', e => { if (onLink(e.target)) { ring.classList.add('big'); dot.classList.add('spin'); } });
     document.addEventListener('mouseout',  e => { if (onLink(e.target) && !onLink(e.relatedTarget)) { ring.classList.remove('big'); dot.classList.remove('spin'); } });
   }
