@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About — Natcha (Bam) Watcharawittayakul</title>
-<link rel="stylesheet" href="css/shared.css?v=5">
+<link rel="stylesheet" href="css/shared.css?v=6">
 <link rel="stylesheet" href="css/page.css?v=2">
 
 <!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
@@ -29,12 +29,6 @@
   background: var(--rd-media-ph); overflow: hidden;
 }
 .about-photo img { width: 100%; height: 100%; object-fit: cover; }
-.about-photo-ph {
-  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  color: var(--rd-ink-soft);
-  font-weight: 400; font-size: var(--rd-fs-tag); letter-spacing: var(--rd-track-tag); text-transform: uppercase;
-}
-.about-photo-ph svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1; }
 @media (max-width: 900px) {
   #hero { flex-direction: column; align-items: flex-start; justify-content: center; }
   .about-photo { position: static; transform: none; width: min(60%, 300px); margin: 0 var(--rd-pad-x) var(--rd-pad-lg); }
@@ -117,13 +111,8 @@
       <p class="hero-tagline bg-sensitive">Creative Technologist &amp; Motion Designer — making systems that feel alive.</p>
     </div>
 
-    <!-- PORTRAIT SLOT: replace the grey placeholder block below with
-         <img src="media/bam-portrait.jpg" alt="Natcha Watcharawittayakul"> -->
     <figure class="about-photo">
-      <div class="about-photo-ph">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        <span>Add portrait photo</span>
-      </div>
+      <img src="media/bam-portrait.jpg" width="900" height="1200" alt="Portrait of Natcha Watcharawittayakul" decoding="async">
     </figure>
 
     <div class="scroll-cue" aria-hidden="true"><span class="scroll-track"><span class="scroll-fill"></span></span><span class="scroll-lbl">Scroll</span></div>
@@ -370,7 +359,7 @@
       <p class="cap-desc">Creative technologist and design versions.</p>
       <div class="cv-actions">
         <a href="media/NatchaWatcharawittayakul-CV-CreativeTechnologist.pdf" download class="rd-link rd-link--flush">CV — Creative Technologist <span class="rd-ic rd-ic--arrow18" aria-hidden="true"></span></a>
-        <a href="media/NatchaWatcharawittayakul-CV-Designer.pdf" download class="rd-link rd-link--flush">CV — Designer <span class="rd-ic rd-ic--arrow18" aria-hidden="true"></span></a>
+        <a href="media/NatchaWatcharawittayakul-CV-FrontEndDesigner.pdf" download class="rd-link rd-link--flush">CV — Front-End Designer <span class="rd-ic rd-ic--arrow18" aria-hidden="true"></span></a>
       </div>
     </article>
   </section>
@@ -379,6 +368,7 @@
 
 </div><!-- /page -->
 
+<script src="js/site-config.js"></script>
 <script src="js/sanity-data.js"></script>
 <script src="js/project-card.js"></script>
 <script src="js/page-chrome.js"></script>

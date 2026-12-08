@@ -34,12 +34,15 @@ const PORTFOLIO_DATA = (function () {
       ),
       "srcType": select(_type=="videoBlock" => "video", _type=="imageBlock" => media.mediaType),
       "caption": select(_type=="videoBlock" => caption, _type=="imageBlock" => media.caption),
+      "alt": select(_type=="imageBlock" => media.alt),
       "src1": select(media1.mediaType=="video" => media1.video.asset->url, media1.image.asset->url),
       "src1Type": media1.mediaType,
       "caption1": media1.caption,
+      "alt1": media1.alt,
       "src2": select(media2.mediaType=="video" => media2.video.asset->url, media2.image.asset->url),
       "src2Type": media2.mediaType,
-      "caption2": media2.caption
+      "caption2": media2.caption,
+      "alt2": media2.alt
     }
   `;
 
@@ -50,6 +53,7 @@ const PORTFOLIO_DATA = (function () {
     year,
     "src": select(hero.mediaType=="video" => hero.video.asset->url, hero.image.asset->url),
     "srcType": hero.mediaType,
+    "alt": hero.alt,
     desc,
     shortDesc,
     tools,
@@ -69,6 +73,7 @@ const PORTFOLIO_DATA = (function () {
       "type": media.mediaType,
       "src": select(media.mediaType=="video" => media.video.asset->url, media.image.asset->url),
       "thumb": thumb.asset->url,
+      "alt": media.alt,
       caption,
       tag,
       date
