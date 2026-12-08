@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /hero-shader.html
+Disallow: /sanity/
+
+Sitemap: https://zombam.github.io/BamPortfolio/sitemap.xml
