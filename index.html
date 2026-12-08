@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Natcha (Bam) Watcharawittayakul — Creative Technologist & Motion Designer</title>
-<link rel="stylesheet" href="css/shared.css?v=5">
+<link rel="stylesheet" href="css/shared.css?v=6">
 
 <!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -324,6 +324,7 @@ section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-d
   .scroll-cue { display: none; }
 }
 </style>
+<script src="js/site-config.js"></script>
 <script src="js/sanity-data.js"></script>
 <script src="js/project-card.js"></script>
 <noscript><style>#contact{background:#000}</style></noscript>
@@ -656,7 +657,7 @@ section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-d
     if (it.src) {
       media = it.type === 'video'
         ? `<video src="${esc(it.src)}" poster="${esc(it.thumb || '')}" autoplay loop muted playsinline></video>`
-        : `<img ${ProjectCard.imgAttrs(it.src, '(max-width: 700px) 100vw, 34vw')} alt="" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
+        : `<img src="${esc(it.src)}" alt="${esc(it.alt || it.caption || '')}" loading="lazy" onerror="this.parentElement.classList.remove('has-media');this.remove()">`;
     }
     return `<article class="wip-card">
       <div class="wip-media${it.src ? ' has-media' : ''}">${media}</div>
@@ -731,13 +732,14 @@ section.block { padding: var(--rd-pad-lg) var(--rd-pad-x); display: flex; flex-d
 <!-- ── E. CONTACT FORM ──
      Sends real email through Web3Forms (free, works on a static GitHub Pages site).
      SETUP (2 minutes): go to https://web3forms.com, enter n.watcharawittayakul@icloud.com,
-     they email you an "access key", and paste it into WEB3FORMS_KEY below.
+     they email you an "access key", and paste it into WEB3FORMS_KEY in js/site-config.js.
      The key is meant to be public, so it is safe to commit. Until it is set, the
      button falls back to opening the visitor's email app with the message pre-filled. -->
 <script>
 (function() {
-  const WEB3FORMS_KEY = '';                                  // ← paste your access key here
-  const TO_EMAIL = 'n.watcharawittayakul@icloud.com';
+  const CFG = window.SITE_CONFIG || {};                     // key + email live in js/site-config.js
+  const WEB3FORMS_KEY = CFG.WEB3FORMS_KEY || '';
+  const TO_EMAIL = CFG.CONTACT_EMAIL || 'n.watcharawittayakul@icloud.com';
 
   const form   = document.getElementById('contact-form');
   const btn    = document.getElementById('fsub');
