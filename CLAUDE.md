@@ -186,10 +186,11 @@ Change these to retheme the OLD canvas-2D aurora background without touching JS.
 - `project-hand.html` — the one page left on the old Iridophore look (a hand-built one-off that predates `project-template.html`). Not currently planned for rebuild unless asked.
 
 ## Known gaps
-- Contact forms need `WEB3FORMS_KEY` filled in (in `js/site-config.js`, one place for every page) before they send email — until then they open the visitor's mail app.
 - `fonts/Emilea.otf` is committed to a **public** repo, so anyone can download it. Confirm the font's licence allows web/self-hosted use.
 - `index.html` still carries its own copy of the page chrome (cursor, nav, meter, background loader, contact form, footer) instead of using `css/page.css` + `js/page-chrome.js`. Migrating it would remove ~300 lines but touches its perf-sensitive scripts, so it was left alone — a nav/footer change must be made in both `js/page-chrome.js` and `index.html`.
-- `about.html`'s "Download CV" buttons (`#cv-strip`) point to `media/NatchaWatcharawittayakul-CV-CreativeTechnologist.pdf` and `...CV-Designer.pdf` — neither file exists yet, so both links 404. Add real PDFs at those exact paths (or update the `href`s to match whatever filenames you use).
+
+## CV downloads
+`about.html`'s `#cv-strip` links to `media/NatchaWatcharawittayakul-CV-CreativeTechnologist.pdf` and `media/NatchaWatcharawittayakul-CV-FrontEndDesigner.pdf`. To update a CV, replace the file at the same path. They are Figma exports, losslessly shrunk with pypdf (`compress_content_streams` + `compress_identical_objects`); Ghostscript makes them smaller but garbles the text layer (Figma's Type 3 glyphs), so don't use it.
 
 ## Git / GitHub
 - `sanity/node_modules/`, `sanity/.env`, and `sanity/.sanity/` (local dev cache) are gitignored — everything else in `sanity/` (schema, config, migration script) is tracked.
