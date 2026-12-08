@@ -40,9 +40,12 @@
     return [(iw - sw) / 2, (ih - sh) / 2, sw, sh];
   }
 
+  let src = null;   // a fully decoded copy of the photo (see init)
+
+  // Returns false if the photo's pixels couldn't be read yet (all transparent).
   function build(first) {
     const r = fig.getBoundingClientRect();
-    if (!r.width) return;
+    if (!r.width) return false;
     d = Math.min(devicePixelRatio || 1, 2);
     W = c.width = Math.round(r.width * d);
     H = c.height = Math.round(r.height * d);
@@ -51,8 +54,11 @@
     const off = document.createElement('canvas');
     off.width = cols; off.height = rows;
     const o = off.getContext('2d');
-    o.drawImage(img, ...cover(img.naturalWidth, img.naturalHeight, cols, rows), 0, 0, cols, rows);
+    o.drawImage(src, ...cover(src.naturalWidth, src.naturalHeight, cols, rows), 0, 0, cols, rows);
     const px = o.getImageData(0, 0, cols, rows).data;
+    let seen = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i]) seen++;
+    if (seen < cols * rows * .5) return false;
     const old = P; P = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const i = (y * cols + x) * 4;
@@ -71,6 +77,7 @@
                full: step * .56, half: Math.max(.35 * d, dark * step * .62), ph: Math.random() * 6.28, fill: '' });
     }
     tintStep = -1;
+    return true;
   }
 
   // Tint: 0 while the portrait sits around the middle of the screen,
@@ -116,9 +123,12 @@
   }
   function start() { if (!running && onScreen) { running = true; requestAnimationFrame(frame); } }
 
-  function init() {
+  function init(tries = 0) {
     readAccent();
-    build(true);
+    if (!build(true)) {        // keep the plain photo showing and try again shortly
+      if (tries < 10) setTimeout(() => init(tries + 1), 300);
+      return;
+    }
     fig.appendChild(c);
     fig.classList.add('has-dots');
     start();
@@ -133,6 +143,16 @@
     new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; start(); }, { rootMargin: '25% 0px' }).observe(fig);
   }
 
-  if (img.complete && img.naturalWidth) init();
-  else img.addEventListener('load', init, { once: true });
+  // Sample from our own decoded copy rather than the page <img>: Safari
+  // (decoding="async") can hand drawImage an undecoded image, which reads
+  // back as all-transparent pixels and draws as a block of black dots.
+  const load = () => {
+    const im = new Image();
+    im.src = img.currentSrc || img.src;
+    (im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; }))
+      .then(() => { src = im; init(); })
+      .catch(() => {});
+  };
+  if (img.complete && img.naturalWidth) load();
+  else img.addEventListener('load', load, { once: true });
 })();
