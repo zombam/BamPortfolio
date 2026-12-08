@@ -2,9 +2,10 @@
    About page portrait: the photo redrawn as a field of dots.
    - Dots swarm into place on load and drift a little, like the
      background's organisms. The cursor pushes them away; they spring back.
-   - Each dot carries the photo's own colour while the portrait is in
-     view, and tints toward the page accent (--rd-blue-rgb) as you scroll
-     away from it.
+   - While the portrait is in view every dot is the same size and carries
+     the photo's own colour, so it reads as the photo. Scrolling away tints
+     the dots toward the page accent (--rd-blue-rgb) and turns them into a
+     halftone (darker = bigger) so the one-colour version still reads.
    Usage: <figure class="about-photo" data-particles><img …></figure>.
    The <img> stays in the DOM (alt text, no-JS fallback); it's only
    hidden once the canvas has drawn. Respects prefers-reduced-motion.
@@ -16,7 +17,7 @@
   if (!fig || !img) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PITCH = 5;          // CSS px between dot centres
+  const PITCH = 4;          // CSS px between dot centres
   const REPEL = 70;         // CSS px cursor radius
   const TINT_STEPS = 24;    // colour strings are cached per tint step
 
@@ -26,7 +27,7 @@
   const ctx = c.getContext('2d');
 
   let P = [], W = 0, H = 0, d = 1, acc = [0, 0, 255];
-  let running = false, onScreen = true, tint = 0, tintStep = -1;
+  let running = false, onScreen = true, tint = 0, tintStep = -1, ease = 0;
   const m = { x: -1e4, y: -1e4, on: 0, in: false };
 
   function readAccent() {
@@ -57,7 +58,6 @@
       const i = (y * cols + x) * 4;
       const R = px[i], G = px[i + 1], B = px[i + 2];
       const dark = Math.pow(1 - (R * .299 + G * .587 + B * .114) / 255, 1.2);
-      if (dark < .07) continue;
       const hx = (x + .5) * step, hy = (y + .5) * step;
       const prev = old[P.length];
       let sx = hx, sy = hy;
@@ -66,7 +66,9 @@
         sx = W / 2 + Math.cos(a) * rr; sy = H / 2 + Math.sin(a) * rr;
       } else if (prev) { sx = prev.x; sy = prev.y; }
       P.push({ hx, hy, x: sx, y: sy, vx: 0, vy: 0, rgb: [R, G, B],
-               r: Math.max(.6 * d, dark * step * .62), ph: Math.random() * 6.28, fill: '' });
+               // full: every dot the same size, so the photo's colours carry the image;
+               // half: halftone, darker = bigger, so the single-colour tinted version still reads
+               full: step * .56, half: Math.max(.35 * d, dark * step * .62), ph: Math.random() * 6.28, fill: '' });
     }
     tintStep = -1;
   }
@@ -80,7 +82,7 @@
   }
 
   function recolour(k) {
-    const t = k / TINT_STEPS, e = t * t * (3 - 2 * t);
+    const t = k / TINT_STEPS, e = ease = t * t * (3 - 2 * t);
     for (const p of P) {
       const [R, G, B] = p.rgb;
       p.fill = `rgb(${Math.round(R + (acc[0] - R) * e)},${Math.round(G + (acc[1] - G) * e)},${Math.round(B + (acc[2] - B) * e)})`;
@@ -106,7 +108,8 @@
       const sp = Math.min(1, Math.hypot(p.vx, p.vy) / (6 * d));
       ctx.globalAlpha = .92 - sp * .4;
       ctx.fillStyle = p.fill;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - sp * .4), 0, 6.2832); ctx.fill();
+      const r = p.full + (p.half - p.full) * ease;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * (1 - sp * .4), 0, 6.2832); ctx.fill();
     }
     ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
