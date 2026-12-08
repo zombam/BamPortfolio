@@ -1,0 +1,62 @@
+/* ╔═══════════════════════════════════════════════════════════════╗
+   ║  VIDEO PLAYER — control bar for project videos                 ║
+   ║  Markup comes from js/video-player.js (VideoPlayer.enhance).   ║
+   ║  Accent follows the page identity via --rd-blue / -rgb.        ║
+   ╚═══════════════════════════════════════════════════════════════╝ */
+.vp { position: relative; display: block; width: 100%; }
+.vp > video { display: block; width: 100%; }
+
+/* where the video used to fill a sized box, make the wrapper fill it instead */
+.proj-hero-media .vp { height: 100%; }
+.proj-hero-media .vp > video { height: 100%; object-fit: cover; }
+.block-video .video-wrap .vp { position: absolute; inset: 0; }
+.block-video .video-wrap .vp > video { position: static; height: 100%; object-fit: cover; }
+
+/* ── bar: bottom overlay, fades in on hover/focus, always shown while paused ── */
+.vp-bar {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 14px;
+  padding: 28px clamp(12px, 1.4vw, 20px) clamp(10px, 1vw, 14px);
+  background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0));
+  color: #fff;
+  font-family: var(--font-rd-mono); font-weight: 400; font-size: var(--rd-fs-tag);
+  letter-spacing: var(--rd-track-tag); text-transform: uppercase;
+  opacity: 0; transition: opacity .3s ease;
+}
+.vp:hover .vp-bar, .vp:focus-within .vp-bar,
+.vp.is-paused .vp-bar, .vp.is-dragging .vp-bar, .vp.show-bar .vp-bar { opacity: 1; }
+@media (hover: none) { .vp-bar { opacity: 1; } }   /* touch: no hover, keep it reachable */
+
+.vp-btn {
+  flex: none; width: 32px; height: 32px; display: grid; place-items: center;
+  padding: 0; border: 0.5px solid rgba(255,255,255,0.55); border-radius: 50%;
+  background: rgba(255,255,255,0.08); color: #fff;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+.vp-btn svg { width: 12px; height: 12px; }
+.vp-btn:hover, .vp-btn:focus-visible { background: #fff; color: var(--rd-blue); border-color: #fff; }
+
+.vp-time { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ── timeline: thin rail, tall invisible hit area so it's easy to grab on touch ── */
+.vp-track { position: relative; flex: 1; height: 28px; touch-action: none; }
+.vp-track:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.vp-rail {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: rgba(255,255,255,0.3); overflow: hidden; transition: height .2s ease, margin-top .2s ease;
+}
+.vp-buf, .vp-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); }
+.vp-buf  { background: rgba(255,255,255,0.35); }
+.vp-fill { background: var(--rd-blue); }
+.vp-thumb {
+  position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--rd-blue);
+  scale: 0; transition: scale .2s ease;
+}
+.vp-track:hover .vp-rail, .vp.is-dragging .vp-rail, .vp-track:focus-visible .vp-rail { height: 4px; margin-top: -2px; }
+.vp-track:hover .vp-thumb, .vp.is-dragging .vp-thumb, .vp-track:focus-visible .vp-thumb { scale: 1; }
+@media (hover: none) { .vp-thumb { scale: 1; } .vp-rail { height: 4px; margin-top: -2px; } }
+
+@media (max-width: 520px) { .vp-bar { gap: 10px; } .vp-time .vp-dur, .vp-time { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .vp-bar, .vp-rail, .vp-thumb { transition: none; } }
