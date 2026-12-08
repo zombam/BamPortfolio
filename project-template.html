@@ -6,6 +6,7 @@
 <title>Project — Bam Portfolio</title>
 <link rel="stylesheet" href="css/shared.css?v=5">
 <link rel="stylesheet" href="css/page.css?v=2">
+<link rel="stylesheet" href="css/video-player.css?v=1">
 
 <!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +80,7 @@
 
 <script src="js/sanity-data.js"></script>
 <script src="js/project-card.js"></script>
+<script src="js/video-player.js"></script>
 <!-- data-defer-bg: this page picks its colour identity (emerald for Systems, coral for Graphics) AFTER loading the project, so the background must wait -->
 <script src="js/page-chrome.js" data-defer-bg></script>
 
@@ -122,6 +124,7 @@
       renderHero(proj, si);
       renderBody(proj);
       renderNav(proj, ProjectCard.collectProjects(data[section].groups), si);
+      VideoPlayer.enhance(document.querySelector('.page'));   // autoplay + pause + draggable timeline
       PageChrome.measure();
       PageChrome.reveal();
       start();
@@ -148,7 +151,7 @@
     if (p.src) {
       document.getElementById('hero-media-slot').innerHTML = `<div class="proj-hero-media">${
         p.srcType === 'video'
-          ? `<video src="${esc(p.src)}" autoplay loop muted playsinline></video>`
+          ? `<video src="${esc(p.src)}" data-vp muted loop playsinline></video>`
           : `<img src="${esc(p.src)}" alt="${esc(p.title)}">`}</div>`;
     }
   }
@@ -165,14 +168,14 @@
       case 'image':
         return `<div class="block block-image ${wide} reveal"><div class="block-inner"><figure>
           ${b.srcType === 'video'
-            ? `<video src="${esc(b.src)}" autoplay loop muted playsinline></video>`
+            ? `<video src="${esc(b.src)}" data-vp muted loop playsinline></video>`
             : `<img src="${esc(b.src)}" alt="${esc(b.caption || '')}">`}
           ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
         </figure></div></div>`;
 
       case 'image-pair': {
         const fig = (src, type, cap) => `<figure>
-          ${type === 'video' ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>` : `<img src="${esc(src)}" alt="${esc(cap || '')}">`}
+          ${type === 'video' ? `<video src="${esc(src)}" data-vp muted loop playsinline></video>` : `<img src="${esc(src)}" alt="${esc(cap || '')}">`}
           ${cap ? `<figcaption>${cap}</figcaption>` : ''}
         </figure>`;
         return `<div class="block block-image-pair ${wide} reveal"><div class="block-inner"><div class="pair-grid">
@@ -184,12 +187,12 @@
         let embed;
         if (/youtube\.com|youtu\.be/.test(b.src)) {
           const vid = (b.src.match(/(?:v=|youtu\.be\/)([^&?]+)/) || [])[1];
-          embed = `<iframe src="https://www.youtube.com/embed/${vid}" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
+          embed = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1&mute=1&loop=1&playlist=${vid}&playsinline=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
         } else if (b.src.includes('vimeo.com')) {
           const vid = (b.src.match(/vimeo\.com\/(\d+)/) || [])[1];
-          embed = `<iframe src="https://player.vimeo.com/video/${vid}" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
+          embed = `<iframe src="https://player.vimeo.com/video/${vid}?autoplay=1&muted=1&loop=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
         } else {
-          embed = `<video src="${esc(b.src)}" controls></video>`;
+          embed = `<video src="${esc(b.src)}" data-vp muted loop playsinline></video>`;
         }
         return `<div class="block block-video ${wide} reveal"><div class="block-inner">
           <div class="video-wrap">${embed}</div>
