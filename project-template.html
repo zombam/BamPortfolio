@@ -152,6 +152,8 @@
     if (p.src) {
       document.getElementById('hero-media-slot').innerHTML = `<div class="proj-hero-media">${
         p.srcType === 'video'
+          ? `<video src="${esc(p.src)}" autoplay loop muted playsinline></video>`
+          : `<img ${ProjectCard.imgAttrs(p.src, 'full')} alt="${esc(p.title)}">`}</div>`;
           ? `<video src="${esc(p.src)}" data-vp muted loop playsinline></video>`
           : `<img src="${esc(p.src)}" alt="${esc(p.title)}">`}</div>`;
     }
@@ -169,6 +171,8 @@
       case 'image':
         return `<div class="block block-image ${wide} reveal"><div class="block-inner"><figure>
           ${b.srcType === 'video'
+            ? `<video src="${esc(b.src)}" autoplay loop muted playsinline></video>`
+            : `<img ${ProjectCard.imgAttrs(b.src, 'full')} alt="${esc(b.caption || '')}" loading="lazy">`}
             ? `<video src="${esc(b.src)}" data-vp muted loop playsinline></video>`
             : `<img src="${esc(b.src)}" alt="${esc(b.caption || '')}">`}
           ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}
@@ -176,6 +180,7 @@
 
       case 'image-pair': {
         const fig = (src, type, cap) => `<figure>
+          ${type === 'video' ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>` : `<img ${ProjectCard.imgAttrs(src, '(max-width: 768px) 100vw, 50vw')} alt="${esc(cap || '')}" loading="lazy">`}
           ${type === 'video' ? `<video src="${esc(src)}" data-vp muted loop playsinline></video>` : `<img src="${esc(src)}" alt="${esc(cap || '')}">`}
           ${cap ? `<figcaption>${cap}</figcaption>` : ''}
         </figure>`;
