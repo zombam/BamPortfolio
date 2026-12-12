@@ -76,9 +76,12 @@ window.ProjectCard = (function () {
 
   // `sizes` (optional) is the image slot — see SIZES; defaults to 'card'.
   // Safe to pass straight to Array.map (a numeric index is ignored).
-  function cardHTML(p, sizes) {
-    const link = p.link || `project-template.html?id=${encodeURIComponent(p.id || '')}`;
+  // `from` (optional) is a Field-of-work slug: set on work.html so the project
+  // page knows it was opened from a filtered recruiter link (see work.html).
+  function cardHTML(p, sizes, from) {
+    let link = p.link || `project-template.html?id=${encodeURIComponent(p.id || '')}`;
     const external = /^https?:\/\//.test(link);
+    if (!external && typeof from === 'string' && from) link += (link.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(from);
     return `<a class="pj" href="${esc(link)}" ${external ? 'target="_blank" rel="noopener"' : ''} data-field="${esc(fieldOfWork(p).join('|'))}">
       <div class="pj-media${p.src ? ' has-media' : ''}">${mediaEl(p, typeof sizes === 'string' ? sizes : 'card')}</div>
       <div class="pj-info">
@@ -146,27 +149,74 @@ window.ProjectCard = (function () {
     const chip = (label, field, active) => `<button type="button" class="filter-chip${active ? ' is-active' : ''}" data-field="${esc(field)}">${esc(label)}</button>`;
     return [chip('All', '', true)].concat(fields.map(f => chip(f, f, false))).join('');
   }
+  // ── Shareable filters: ?field=<slug> ──
+  // A Field of work's URL form: "UI/UX" → "ui-ux", "Motion design" → "motion-design".
+  function slug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function urlField() { return new URLSearchParams(location.search).get('field') || ''; }
+  // The real Field of work title a slug points at, among these projects ('' if none).
+  function findField(projects, want) {
+    want = slug(want);
+    if (!want) return '';
+    for (const p of projects) for (const f of fieldOfWork(p)) if (slug(f) === want) return f;
+    return '';
+  }
+  function hasField(p, field) { return fieldOfWork(p).includes(field); }
+
+  // Every visible project across BOTH portfolios (highlight cards included),
+  // de-duplicated, newest → oldest — used by work.html and by the project
+  // page's prev/next when it was opened from a work.html link.
+  function allProjects(data) {
+    const seen = new Set(), list = [];
+    ['systems', 'graphics'].forEach(sec => {
+      const sd = (data && data[sec]) || {};
+      const add = p => { if (p && p.visible !== false && !seen.has(p.id)) { seen.add(p.id); list.push(p); } };
+      add(sd.featured);
+      collectProjects(sd.groups).forEach(add);
+    });
+    list.sort((a, b) => yearNum(b) - yearNum(a));
+    return list;
+  }
+
+  // Chip clicks also write ?field=<slug> into the address bar (no reload),
+  // so the URL can be copied and sent as-is; a URL that already has one
+  // opens with that chip selected.
   function wireFilter(bar, grid) {
-    bar.addEventListener('click', e => {
-      const btn = e.target.closest('.filter-chip');
-      if (!btn) return;
+    const apply = btn => {
       bar.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('is-active', c === btn));
       const field = btn.dataset.field;
       grid.querySelectorAll('.pj').forEach(card => {
         const fields = (card.dataset.field || '').split('|');
         card.classList.toggle('is-hidden', !!field && !fields.includes(field));
       });
+      return field;
+    };
+    bar.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      const field = apply(btn);
+      const u = new URL(location.href);
+      if (field) u.searchParams.set('field', slug(field)); else u.searchParams.delete('field');
+      history.replaceState(null, '', u);
     });
+    const want = slug(urlField());
+    if (want) {
+      const btn = Array.from(bar.querySelectorAll('.filter-chip')).find(c => c.dataset.field && slug(c.dataset.field) === want);
+      if (btn) apply(btn);
+    }
   }
 
   // One call for a whole "filter bar + grid of cards" block.
   function renderProjects(bar, grid, groups) {
-    const projects = collectProjects(groups);
+    return renderList(bar, grid, collectProjects(groups));
+  }
+  // Same, from a ready-made list. opts.from → passed to every card (see cardHTML).
+  function renderList(bar, grid, projects, opts) {
+    opts = opts || {};
     if (!projects.length) { grid.innerHTML = '<p class="empty-note">Projects are on their way.</p>'; return projects; }
-    bar.innerHTML = filterBarHTML(projects);
-    grid.innerHTML = projects.map(p => cardHTML(p, 'card3')).join('');
+    if (bar) bar.innerHTML = filterBarHTML(projects);
+    grid.innerHTML = projects.map(p => cardHTML(p, 'card3', opts.from)).join('');
     wireMedia(grid);
-    wireFilter(bar, grid);
+    if (bar) wireFilter(bar, grid);
     return projects;
   }
 
@@ -207,5 +257,5 @@ window.ProjectCard = (function () {
     });
   }
 
-  return { esc, mediaEl, imgUrl, imgAttrs, fieldOfWork, tagLine, cardHTML, featHTML, renderFeatured, collectProjects, renderProjects, wireMedia };
+  return { esc, mediaEl, imgUrl, imgAttrs, fieldOfWork, tagLine, cardHTML, featHTML, renderFeatured, collectProjects, renderProjects, renderList, allProjects, slug, urlField, findField, hasField, wireMedia };
 })();
