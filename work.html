@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora-depth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selected work — Natcha (Bam) Watcharawittayakul</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Selected work by Natcha (Bam) Watcharawittayakul, Creative Technologist &amp; Designer in London.">
+<link rel="canonical" href="https://zombam.github.io/BamPortfolio/work.html">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="media/meta/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="media/meta/apple-touch-icon.png">
+<!-- Link previews (Open Graph / Twitter). Social crawlers do not run JS, so these static values are what a shared link shows. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Natcha (Bam) Watcharawittayakul">
+<meta property="og:title" content="Selected work — Natcha (Bam) Watcharawittayakul">
+<meta property="og:description" content="Selected work by Natcha (Bam) Watcharawittayakul, Creative Technologist &amp; Designer in London.">
+<meta property="og:url" content="https://zombam.github.io/BamPortfolio/work.html">
+<meta property="og:image" content="https://zombam.github.io/BamPortfolio/media/meta/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Natcha (Bam) Watcharawittayakul, Creative Technologist &amp; Motion Designer">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selected work — Natcha (Bam) Watcharawittayakul">
+<meta name="twitter:description" content="Selected work by Natcha (Bam) Watcharawittayakul, Creative Technologist &amp; Designer in London.">
+<meta name="twitter:image" content="https://zombam.github.io/BamPortfolio/media/meta/og-image.jpg">
+<link rel="stylesheet" href="css/shared.css?v=6">
+<link rel="stylesheet" href="css/page.css?v=2">
+
+<!-- Fonts: Emilea (headings, self-hosted via shared.css) + IBM Plex Mono (everything else) + Noto Sans Thai (Thai eyebrow words only) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Sans+Thai:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Emilea.otf" as="font" type="font/otf" crossorigin>
+
+<style>
+/* work.html — the recruiter page. Open it as work.html?field=<slug>
+   (e.g. ?field=ui-ux) to show ONLY projects with that Field of work, from
+   both portfolios. Without ?field (or with one that matches nothing) it
+   shows everything with the usual filter chips. Slugs: the Field of work
+   title lower-cased, anything not a letter/number turned into "-". */
+.work-note { font-family: var(--font-rd-mono); font-size: var(--rd-fs-small); color: var(--rd-ink-soft); margin-bottom: var(--rd-gap-sm); }
+.work-note a { color: var(--rd-blue); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── 01 HERO ── -->
+  <section id="hero" data-zone="Surface">
+    <div class="corner-ticks" aria-hidden="true">
+      <div class="ct tl"></div><div class="ct tr"></div>
+      <div class="ct bl"></div><div class="ct br"></div>
+    </div>
+
+    <div class="hero-copy">
+      <ul class="hero-roles">
+        <li>/Creative Technologist</li>
+        <li>/Designer</li>
+        <li>/London</li>
+      </ul>
+      <h1 class="hero-h1 bg-sensitive"><span>Selected</span> <span id="work-title">work</span></h1>
+      <p class="hero-tagline bg-sensitive" id="work-tagline">A selection of projects by Bam Natcha.</p>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true"><span class="scroll-track"><span class="scroll-fill"></span></span><span class="scroll-lbl">Scroll</span></div>
+  </section>
+
+  <!-- ── 02 PROJECTS — filtered by ?field=, or every project with filter chips ── -->
+  <section id="projects" class="block" data-zone="Projects">
+    <p class="work-note reveal" id="work-note" hidden></p>
+    <div class="filter-bar reveal" id="filter-bar"></div>
+    <div class="proj-grid reveal" id="proj-list"></div>
+  </section>
+
+  <!-- ── 03–05 shared sections, filled in by js/page-chrome.js ── -->
+  <section id="about-strip" class="block" data-partial="about"></section>
+  <section id="capabilities" class="block" data-partial="capabilities"></section>
+  <section id="contact" class="block" data-partial="contact"></section>
+
+</div><!-- /page -->
+
+<script src="js/site-config.js"></script>
+<script src="js/sanity-data.js"></script>
+<script src="js/project-card.js"></script>
+<script src="js/page-chrome.js"></script>
+
+<script>
+PORTFOLIO_DATA.fetchPortfolio()
+  .then(data => {
+    const all   = ProjectCard.allProjects(data);
+    const field = ProjectCard.findField(all, ProjectCard.urlField());
+    const bar   = document.getElementById('filter-bar');
+    const grid  = document.getElementById('proj-list');
+    if (field) {
+      const list = all.filter(p => ProjectCard.hasField(p, field));
+      document.getElementById('work-title').textContent = field;
+      document.getElementById('work-tagline').textContent = `${list.length} ${list.length === 1 ? 'project' : 'projects'} in ${field}, by Bam Natcha.`;
+      document.title = `${field} work — Natcha (Bam) Watcharawittayakul`;
+      const note = document.getElementById('work-note');
+      note.innerHTML = `Showing ${ProjectCard.esc(field)} only · <a href="index.html">See all my work</a>`;
+      note.hidden = false;
+      bar.remove();
+      ProjectCard.renderList(null, grid, list, { from: ProjectCard.slug(field) });
+    } else {
+      ProjectCard.renderList(bar, grid, all);
+    }
+    PageChrome.measure();
+  })
+  .catch(err => {
+    console.warn('Could not reach Sanity — work page left empty.', err);
+    document.getElementById('proj-list').innerHTML = '<p class="empty-note">Content could not be loaded right now — please refresh.</p>';
+  });
+</script>
+
+</body>
+</html>

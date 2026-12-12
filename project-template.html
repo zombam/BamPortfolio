@@ -109,7 +109,9 @@
 <script>
 (function () {
   const esc = ProjectCard.esc;
-  const pid = new URLSearchParams(location.search).get('id');
+  const qs  = new URLSearchParams(location.search);
+  const pid = qs.get('id');
+  const from = qs.get('from') || '';   // a Field-of-work slug, set when opened from a work.html?field=… recruiter link
   const bodyEl = document.getElementById('body-content');
 
   const SECTION_INFO = {
@@ -143,9 +145,15 @@
       // active nav link
       document.querySelectorAll('.rd-nav-links a').forEach(a => { if (a.textContent === si.nav) a.setAttribute('aria-current', 'page'); });
 
-      renderHero(proj, si);
+      // Opened from a recruiter link: "back" returns to that filtered page and prev/next stay inside the same field.
+      const field = from ? ProjectCard.findField(ProjectCard.allProjects(data), from) : '';
+      const back = field ? { label: `${field} work`, link: `work.html?field=${encodeURIComponent(from)}` } : si;
+      const navList = field
+        ? ProjectCard.allProjects(data).filter(p => ProjectCard.hasField(p, field))
+        : ProjectCard.collectProjects(data[section].groups);
+      renderHero(proj, si, back);
       renderBody(proj);
-      renderNav(proj, ProjectCard.collectProjects(data[section].groups), si);
+      renderNav(proj, navList, back, field ? from : '');
       VideoPlayer.enhance(document.querySelector('.page'));   // autoplay + pause + draggable timeline
       Lightbox.enhance(bodyEl);                                // image-pair images open full size
       PageChrome.measure();
@@ -175,10 +183,10 @@
     link.href = url;
   }
 
-  function renderHero(p, si) {
+  function renderHero(p, si, back) {
     setMeta(p);
     document.getElementById('hero-copy').innerHTML = `
-      <a href="${si.link}" class="rd-link rd-link--flush">← ${esc(si.label)}</a>
+      <a href="${esc(back.link)}" class="rd-link rd-link--flush">← ${esc(back.label)}</a>
       <div class="rd-eyebrow"><span class="rd-eyebrow-th">${si.thai}</span><span>/</span><span>${esc(si.label)}</span></div>
       <h1 class="proj-title bg-sensitive">${esc(p.title)}</h1>
       ${p.latin ? `<p class="proj-latin bg-sensitive">${esc(p.latin)}</p>` : ''}
@@ -274,16 +282,16 @@
   }
 
   // previous / next within the same portfolio, in the same newest→oldest order as its project grid
-  function renderNav(p, list, si) {
+  function renderNav(p, list, si, from) {
     const i = list.findIndex(x => x.id === p.id);
     const prev = i > 0 ? list[i - 1] : null;
     const next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
     const cell = (cls, dir, title, latin, href) => `<a href="${esc(href)}" class="proj-nav-cell ${cls}">
       <span class="proj-nav-dir">${dir}</span><span class="proj-nav-title">${esc(title)}</span>${latin ? `<span class="proj-nav-latin">${esc(latin)}</span>` : ''}</a>`;
-    const hrefOf = x => `project-template.html?id=${encodeURIComponent(x.id)}`;
+    const hrefOf = x => `project-template.html?id=${encodeURIComponent(x.id)}${from ? '&from=' + encodeURIComponent(from) : ''}`;
     document.getElementById('proj-nav').innerHTML =
       (prev ? cell('prev', '← Newer', prev.title, prev.latin, hrefOf(prev)) : cell('prev', '← Back', si.label, '', si.link)) +
-      (next ? cell('next', 'Older →', next.title, next.latin, hrefOf(next)) : cell('next', 'Next →', 'Back to homepage', '', 'index.html'));
+      (next ? cell('next', 'Older →', next.title, next.latin, hrefOf(next)) : cell('next', 'Next →', from ? si.label : 'Back to homepage', '', from ? si.link : 'index.html'));
   }
 })();
 </script>
